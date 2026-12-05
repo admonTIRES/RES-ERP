@@ -42,6 +42,10 @@ use App\Http\Controllers\organizacion\catalogomotivovacanteControlller;
 use App\Http\Controllers\organizacion\catalogoanuncioController;
 use App\Http\Controllers\organizacion\requerimientopersonalsolicitudController;
 
+
+use App\Http\Controllers\organizacion\catalogoviaticosController;
+
+
 // CONTROLADORES DE RECLUTAMIENO 
 use App\Http\Controllers\reclutamiento\catalogovacantesController;
 use App\Http\Controllers\reclutamiento\PuestoController;
@@ -382,6 +386,12 @@ Route::get('/Tablanuncios', [catalogoanuncioController::class, 'Tablanuncios']);
 Route::get('/AnuncioDelete', [catalogoanuncioController::class, 'store']);
 Route::get('/anunciofoto/{id}', [catalogoanuncioController::class, 'mostrarfotoanuncio'])->name('anunciofoto');
 
+// CATÁLOGO CONCEPTOS DE VIATICOS 
+Route::get('/conceptosviaticos', function () {return view('RH.Catalogos.catalogo_viaticos');});
+Route::post('/ViaticoSave', [catalogoviaticosController::class, 'store']);
+Route::get('/ViaticoDelete', [catalogoviaticosController::class, 'store']);
+Route::get('/Tablaconceptoviaticos', [catalogoviaticosController::class, 'Tablaconceptoviaticos']);
+
 // CATALOGOS
 Route::get('/catalogoppt', function () {return view('RH.Catalogos.catalogo_ppt');});
 Route::get('/catalogodpt', function () {return view('RH.Catalogos.catalogo_dpt');});
@@ -605,7 +615,11 @@ Route::get('/Tabladocumentosactualizadohistorial', [actualizaciondochistorialCon
 
 //============================================== RECURSOS DE LOS EMPLEADOS ============================================== 
 
-Route::get('/recempleado', function () {return view('RH.RecEmpleados.RecEmpleados');});
+
+Route::get('/recempleado', [recempleadoController::class, 'index']);
+
+
+// Route::get('/recempleado', function () {return view('RH.RecEmpleados.RecEmpleados');});
 Route::get('/obtenerDatosPermiso', [recempleadoController::class, 'obtenerDatosPermiso']);
 Route::get('/obtenerDatosVacaciones', [recempleadoController::class, 'obtenerDatosVacaciones']);
 

@@ -138,6 +138,10 @@ class DenyRoleGlobalMiddleware
         'listadeitemcriticos',
         'catalogokits',
         'listafacturas',
+        'relacionpagos',
+        'relacionpagosaprobar',
+        'comprobantepagos',
+        'listarep'
 
         
     ];

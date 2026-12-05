@@ -524,7 +524,7 @@
                     </li>
                     @endif
                     @if(auth()->check() && auth()->user()->hasRoles(['Superusuario','Administrador','externo','Líder de Operaciones']))
-                
+
                     <li class="nav-item dropdown" style="margin-left: 8px;">
                         <a class="nav-link dropdown-toggle BOTON" href="#" style="color: #fff; font-weight: bold; text-decoration: none;" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="bi bi-file-earmark-fill" style="margin-right: 5px;"></i>
@@ -553,7 +553,7 @@
                             @endif
                         </ul>
                     </li>
-                   
+
                     @endif
 
                     @if(auth()->check() && auth()->user()->hasRoles(['Superusuario','Administrador']))
@@ -914,7 +914,9 @@
     <script src="/assets/js_sitio/seleccion/aprobarseleccion.js?v=1"></script>
     @endif
 
-
+    @if(request()->is('conceptosviaticos'))
+    <script src="/assets/js_sitio/organizacion/catalogos/catalogoconceptosviaticos.js"></script>
+    @endif
 
 
     <script src="/assets/js_sitio/externo.js?v=1.0"></script>

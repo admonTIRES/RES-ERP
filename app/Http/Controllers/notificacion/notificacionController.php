@@ -352,7 +352,7 @@ class notificacionController extends Controller
 
 
                 /**
-                 * 8 NOTIFICACIONES – VERIFICACIÓN DE MR (BITACORA) – Usuarios  y 2
+                 * 8 NOTIFICACIONES – APROBACION DE MR (BITACORA)
                  */
             
                 $notiVerificacionMR = collect([]);
