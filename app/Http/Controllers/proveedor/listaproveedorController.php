@@ -66,157 +66,6 @@ class listaproveedorController extends Controller
     }
 
 
-
-    // public function Tablalistaproveedores()
-    // {
-    //     try {
-    //         $tabla = altaproveedorModel::select('*')
-    //             ->where('ACTIVO', 1)
-    //             ->get();
-
-    //         $periodo = DB::table('fecha_actualizaciondocsproveedor')
-    //             ->where('ACTIVO', 1)
-    //             ->whereDate('FECHA_INICIO', '<=', now())
-    //             ->whereDate('FECHA_FIN', '>=', now())
-    //             ->first();
-
-
-    //         foreach ($tabla as $value) {
-
-
-    //             $value->BTN_ACTUALIZACION_DOCS = '';
-
-
-    //             if ($value->ACTIVO == 0) {
-
-    //                 $value->BTN_ELIMINAR = '<label class="switch"><input type="checkbox" class="ELIMINAR" data-id="' . $value->ID_FORMULARIO_ALTA . '"><span class="slider round"></span></label>';
-    //             } else {
-    //                 $value->BTN_ELIMINAR = '<label class="switch"><input type="checkbox" class="ELIMINAR" data-id="' . $value->ID_FORMULARIO_ALTA . '" checked><span class="slider round"></span></label>';
-    //             }
-
-
-    //             $correoEnviadoPeriodo = false;
-
-    //             if ($periodo) {
-    //                 $correoEnviadoPeriodo = DB::table('enviocorreo_proveedor')
-    //                     ->where('RFC_PROVEEDOR', $value->RFC_ALTA)
-    //                     ->whereBetween('created_at', [
-    //                         $periodo->FECHA_INICIO,
-    //                         $periodo->FECHA_FIN
-    //                     ])
-    //                     ->exists();
-    //             }
-
-
-
-    //             if ((int) $value->VERIFICACION_SOLICITADA === 1) {
-
-    //                 $value->ESTATUS_DATOS = '<span class="badge bg-success">Completo</span>';
-
-    //                 $value->BTN_EDITAR = '<button class="btn btn-primary btn-custom rounded-pill EDITAR"><i class="bi bi-eye"></i></button>';
-
-    //                 $value->BTN_CORREO = '';
-
-    //                 if ($periodo) {
-
-    //                     if ($correoEnviadoPeriodo) {
-
-    //                         $value->BTN_ACTUALIZACION_DOCS =
-    //                                     '<button class="btn btn-warning btn-custom rounded-pill ACTUALIZAR_DOCS"
-    //                             data-id="' . $value->ID_FORMULARIO_ALTA . '"
-    //                             disabled
-    //                             data-bs-toggle="tooltip"
-    //                             title="Correo ya enviado en este periodo">
-    //                             <i class="bi bi-envelope-paper-fill"></i>
-    //                             </button>';
-
-    //                     } else {
-
-    //                         $value->BTN_ACTUALIZACION_DOCS =
-    //                             '<button class="btn btn-warning btn-custom rounded-pill ACTUALIZAR_DOCS"
-    //                             data-id="' . $value->ID_FORMULARIO_ALTA . '"
-    //                             data-bs-toggle="tooltip"
-    //                             title="Enviar solicitud de actualización">
-    //                             <i class="bi bi-envelope-paper-fill"></i>
-    //                             </button>';
-    //                     }
-    //                 } else {
-
-    //                     $value->BTN_ACTUALIZACION_DOCS = '';
-    //                 }
-
-    //                 continue;
-    //             }
-
-
-    //             $mensajes = [];
-    //             $rfc = $value->RFC_ALTA;
-    //             $tipoPersona = $value->TIPO_PERSONA_ALTA;
-    //             $tipoPersonaOpcion = $value->TIPO_PERSONA_OPCION;
-
-    //             if (!DB::table('formulario_altacontactoproveedor')->where('RFC_PROVEEDOR', $rfc)->exists()) {
-    //                 $mensajes[] = 'Falta agregar contactos.';
-    //             }
-
-    //             if (!DB::table('formulario_altacuentaproveedor')->where('RFC_PROVEEDOR', $rfc)->exists()) {
-    //                 $mensajes[] = 'Falta agregar cuentas bancarias.';
-    //             }
-
-    //             if (!DB::table('formulario_altareferenciasproveedor')->where('RFC_PROVEEDOR', $rfc)->exists()) {
-    //                 $mensajes[] = 'Faltan agregar referencias comerciales.';
-    //             }
-
-    //             $documentosObligatorios = DB::table('catalogo_documentosproveedor')
-    //                 ->where('ACTIVO', 1)
-    //                 ->where('TIPO_DOCUMENTO', 1)
-    //                 ->where(function ($q) use ($tipoPersona) {
-    //                     $q->where('TIPO_PERSONA', $tipoPersona)
-    //                         ->orWhere('TIPO_PERSONA', 3);
-    //                 })
-    //                 ->where(function ($q) use ($tipoPersonaOpcion) {
-    //                     $q->where('TIPO_PERSONA_OPCION', $tipoPersonaOpcion)
-    //                         ->orWhere('TIPO_PERSONA_OPCION', 3);
-    //                 })
-    //                 ->get();
-
-    //             $documentosSubidos = DB::table('formulario_altadocumentoproveedores')
-    //                 ->where('RFC_PROVEEDOR', $rfc)
-    //                 ->pluck('TIPO_DOCUMENTO_PROVEEDOR')
-    //                 ->toArray();
-
-    //             foreach ($documentosObligatorios as $doc) {
-    //                 if (!in_array($doc->ID_CATALOGO_DOCUMENTOSPROVEEDOR, $documentosSubidos)) {
-    //                     $mensajes[] = 'Falta el documento: ' . $doc->NOMBRE_DOCUMENTO;
-    //                 }
-    //             }
-
-    //             $value->ESTATUS_DATOS = empty($mensajes)
-    //                 ? '<span class="badge bg-success">Completo</span>'
-    //                 : implode('<br>', array_map(fn($msg) => "<span class='text-danger'>$msg</span>", $mensajes));
-
-    //             $value->BTN_EDITAR = '<button type="button" class="btn btn-primary btn-custom rounded-pill EDITAR"><i class="bi bi-eye"></i></button>';
-
-    //             $value->BTN_CORREO = empty($mensajes)
-    //                 ? ''
-    //                 : '<button type="button" class="btn btn-info btn-custom rounded-pill CORREO" data-id="' . $value->ID_FORMULARIO_ALTA . '"><i class="bi bi-envelope-arrow-up-fill"></i></button>';
-
-
-    //         }
-
-    //         return response()->json([
-    //             'data' => $tabla,
-    //             'msj' => 'Información consultada correctamente'
-    //         ]);
-    //     } catch (Exception $e) {
-    //         return response()->json([
-    //             'msj' => 'Error ' . $e->getMessage(),
-    //             'data' => 0
-    //         ]);
-    //     }
-    // }
-
-
-
     public function Tablalistaproveedores()
     {
         try {
@@ -1632,6 +1481,60 @@ class listaproveedorController extends Controller
 
     // TABLA FACTURA PROVEEDOR
 
+    // public function Tablafacturaproveedoresinterno(Request $request)
+    // {
+    //     try {
+
+
+    //         $rfc = $request->get('rfc');
+
+    //         $tabla = facturacionModel::where('RFC_PROVEEDOR', $rfc)->get();
+
+
+    //         foreach ($tabla as $value) {
+
+    //             if ($value->ACTIVO == 0) {
+    //                 $value->BTN_VISUALIZAR = '<button type="button" class="btn btn-primary btn-custom rounded-pill VISUALIZAR"><i class="bi bi-eye"></i></button>';
+    //                 $value->BTN_ELIMINAR = '<label class="switch"><input type="checkbox" class="ELIMINAR" data-id="' . $value->ID_FORMULARIO_FACTURACION . '"><span class="slider round"></span></label>';
+    //                 $value->BTN_EDITAR = '<button type="button" class="btn btn-secondary btn-custom rounded-pill EDITAR" disabled><i class="bi bi-ban"></i></button>';
+    //                 $value->BTN_SOPORTES = '<button class="btn btn-danger btn-custom rounded-pill pdf-button ver-archivo-soportes" data-id="' . $value->ID_FORMULARIO_FACTURACION . '" title="Ver documento "> <i class="bi bi-filetype-pdf"></i></button>';
+    //                 $value->BTN_FACTURA = '<button class="btn btn-danger btn-custom rounded-pill pdf-button ver-archivo-factura" data-id="' . $value->ID_FORMULARIO_FACTURACION . '" title="Ver documento "> <i class="bi bi-filetype-pdf"></i></button>';
+    //             } else {
+    //                 $value->BTN_ELIMINAR = '<label class="switch"><input type="checkbox" class="ELIMINAR" data-id="' . $value->ID_FORMULARIO_FACTURACION . '" checked><span class="slider round"></span></label>';
+    //                 $value->BTN_EDITAR = '<button type="button" class="btn btn-warning btn-custom rounded-pill EDITAR"><i class="bi bi-pencil-square"></i></button>';
+    //                 $value->BTN_VISUALIZAR = '<button type="button" class="btn btn-primary btn-custom rounded-pill VISUALIZAR"><i class="bi bi-eye"></i></button>';
+    //                 $value->BTN_SOPORTES = '<button class="btn btn-danger btn-custom rounded-pill pdf-button ver-archivo-soportes" data-id="' . $value->ID_FORMULARIO_FACTURACION . '" title="Ver documento "> <i class="bi bi-filetype-pdf"></i></button>';
+    //                 $value->BTN_FACTURA = '<button class="btn btn-danger btn-custom rounded-pill pdf-button ver-archivo-factura" data-id="' . $value->ID_FORMULARIO_FACTURACION . '" title="Ver documento "> <i class="bi bi-filetype-pdf"></i></button>';
+    //             }
+
+    //             if ($value->TIPO_FACTURA == 'CONTRATO') {
+    //                 $value->TIPO_FACTURA_FORMATO = 'Contrato (No. ' . $value->NO_CONTRATO . ')';
+    //             } elseif ($value->TIPO_FACTURA == 'OC') {
+    //                 $value->TIPO_FACTURA_FORMATO = 'Orden de Compra y Recepción <br> (PO: ' . $value->NO_PO . ' | GR: ' . $value->NO_GR . ')';
+    //             } else {
+    //                 $value->TIPO_FACTURA_FORMATO = $value->TIPO_FACTURA;
+    //             }
+
+    //             if ($value->ESTATUS_FACTURA == 1) {
+    //                 $value->ESTADO_FACTURA_TEXTO = '<span class="badge bg-success">Aprobada</span>';
+    //             } elseif ($value->ESTATUS_FACTURA == 2) {
+    //                 $value->ESTADO_FACTURA_TEXTO = '<span class="badge bg-danger">Rechazada</span>';
+    //             } else {
+    //                 $value->ESTADO_FACTURA_TEXTO = '<span class="badge bg-secondary">En revisión</span>';
+    //             }
+    //         }
+
+    //         return response()->json([
+    //             'data' => $tabla,
+    //             'msj' => 'Información consultada correctamente'
+    //         ]);
+    //     } catch (Exception $e) {
+    //         return response()->json([
+    //             'msj' => 'Error ' . $e->getMessage(),
+    //             'data' => 0
+    //         ]);
+    //     }
+    // }
 
 
 
@@ -1640,13 +1543,49 @@ class listaproveedorController extends Controller
     {
         try {
 
-            
             $rfc = $request->get('rfc');
 
             $tabla = facturacionModel::where('RFC_PROVEEDOR', $rfc)->get();
 
-            
+            $relacionesPagos = DB::table('relacionpagosproveedores')
+                ->whereNotNull('JSON_RELACIONES')
+                ->orderBy('ID_RELACION_PAGOS', 'desc')
+                ->get([
+                    'ID_RELACION_PAGOS',
+                    'JSON_RELACIONES',
+                    'FECHA_RELACION'
+                ]);
+
+            $fechasPago = [];
+
+            foreach ($relacionesPagos as $relacion) {
+
+                $jsonRelaciones = json_decode(
+                    $relacion->JSON_RELACIONES,
+                    true
+                );
+
+                if (!is_array($jsonRelaciones)) {
+                    continue;
+                }
+
+                foreach ($jsonRelaciones as $factura) {
+
+                    $idFactura = $factura['ID_FORMULARIO_FACTURACION'] ?? 0;
+
+                    if ($idFactura <= 0) {
+                        continue;
+                    }
+
+                    if (!array_key_exists($idFactura, $fechasPago)) {
+                        $fechasPago[$idFactura] = $relacion->FECHA_RELACION;
+                    }
+                }
+            }
+
             foreach ($tabla as $value) {
+
+                $value->FECHA_PAGO = $fechasPago[$value->ID_FORMULARIO_FACTURACION] ?? null;
 
                 if ($value->ACTIVO == 0) {
                     $value->BTN_VISUALIZAR = '<button type="button" class="btn btn-primary btn-custom rounded-pill VISUALIZAR"><i class="bi bi-eye"></i></button>';
@@ -1655,6 +1594,7 @@ class listaproveedorController extends Controller
                     $value->BTN_SOPORTES = '<button class="btn btn-danger btn-custom rounded-pill pdf-button ver-archivo-soportes" data-id="' . $value->ID_FORMULARIO_FACTURACION . '" title="Ver documento "> <i class="bi bi-filetype-pdf"></i></button>';
                     $value->BTN_FACTURA = '<button class="btn btn-danger btn-custom rounded-pill pdf-button ver-archivo-factura" data-id="' . $value->ID_FORMULARIO_FACTURACION . '" title="Ver documento "> <i class="bi bi-filetype-pdf"></i></button>';
                 } else {
+
                     $value->BTN_ELIMINAR = '<label class="switch"><input type="checkbox" class="ELIMINAR" data-id="' . $value->ID_FORMULARIO_FACTURACION . '" checked><span class="slider round"></span></label>';
                     $value->BTN_EDITAR = '<button type="button" class="btn btn-warning btn-custom rounded-pill EDITAR"><i class="bi bi-pencil-square"></i></button>';
                     $value->BTN_VISUALIZAR = '<button type="button" class="btn btn-primary btn-custom rounded-pill VISUALIZAR"><i class="bi bi-eye"></i></button>';
@@ -1684,6 +1624,7 @@ class listaproveedorController extends Controller
                 'msj' => 'Información consultada correctamente'
             ]);
         } catch (Exception $e) {
+
             return response()->json([
                 'msj' => 'Error ' . $e->getMessage(),
                 'data' => 0

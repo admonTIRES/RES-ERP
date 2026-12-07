@@ -4042,7 +4042,7 @@ function cargarTablafacturaproveedores() {
                 return row.FOLIO_FISCAL;
             }
             },
-          {
+        {
             data: null,
             render: function (data, type, row) {
                 if (row.FECHA_FACTURA === null || row.FECHA_FACTURA === '') {
@@ -4050,12 +4050,19 @@ function cargarTablafacturaproveedores() {
                 }
                 return row.FECHA_FACTURA;
             }
-        },
+            },
+       
         {
             data: 'created_at',
             render: function (data) {
                 if (!data) return '';
                 return data.substring(0, 10);
+            }
+            },
+         {
+            data: 'FECHA_PAGO',
+            render: function (data, type, row) {
+                return data || '';
             }
         },
         {
@@ -4077,10 +4084,11 @@ function cargarTablafacturaproveedores() {
         { targets: 2, title: 'No. Factura', className: 'all text-center nombre-column' },
         { targets: 3, title: 'Fecha factura', className: 'all text-center nombre-column' },
         { targets: 4, title: 'Fecha de recepción', className: 'all text-center nombre-column' },
-        { targets: 5, title: 'Soporte', className: 'all text-center nombre-column' },
-        { targets: 6, title: 'Factura', className: 'all text-center nombre-column' },
-        { targets: 7, title: 'Estatus', className: 'all text-center nombre-column' },
-        { targets: 8, title: 'Visualizar', className: 'all text-center nombre-column' },
+        { targets: 5, title: 'Fecha de pago', className: 'all text-center nombre-column' },
+        { targets: 6, title: 'Soporte', className: 'all text-center nombre-column' },
+        { targets: 7, title: 'Factura', className: 'all text-center nombre-column' },
+        { targets: 8, title: 'Estatus', className: 'all text-center nombre-column' },
+        { targets: 9, title: 'Visualizar', className: 'all text-center nombre-column' },
     ]
     });
 }
