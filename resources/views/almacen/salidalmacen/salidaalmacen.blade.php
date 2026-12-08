@@ -190,8 +190,8 @@
                                 </div>
                             </div>
                             <div class="col-7">
-                                    <label class="form-label">Motivo del aplazamiento *</label>
-                                    <textarea class="form-control" id="MOTIVO_APLAZAMIENTO" name="MOTIVO_APLAZAMIENTO" rows="3" required></textarea>
+                                <label class="form-label">Motivo del aplazamiento *</label>
+                                <textarea class="form-control" id="MOTIVO_APLAZAMIENTO" name="MOTIVO_APLAZAMIENTO" rows="3" required></textarea>
                             </div>
                         </div>
                     </div>
@@ -262,8 +262,8 @@
                             <div class="col-4">
                                 <label>Fecha *</label>
                                 <div class="input-group">
-                                    <input type="text" class="form-control mydatepicker" placeholder="aaaa-mm-dd" id="FECHA_ALMACEN_SOLICITUD" name="FECHA_ALMACEN_SOLICITUD"
-                                        style="pointer-events:none; background-color:#e9ecef;" tabindex="-1" required>
+                                    <input type="text" class="form-control mydatepicker" placeholder="aaaa-mm-dd" id="FECHA_ALMACEN_SOLICITUD" name="FECHA_ALMACEN_SOLICITUD" tabindex="-1" required>
+                                    <!-- style="pointer-events:none; background-color:#e9ecef;" -->
                                 </div>
                             </div>
                         </div>
