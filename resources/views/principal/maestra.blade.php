@@ -915,7 +915,7 @@
     @endif
 
     @if(request()->is('conceptosviaticos'))
-    <script src="/assets/js_sitio/organizacion/catalogos/catalogoconceptosviaticos.js"></script>
+    <script src="/assets/js_sitio/organizacion/catalogos/catalogoconceptosviaticos.js?v=1"></script>
     @endif
 
 

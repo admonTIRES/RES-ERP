@@ -392,6 +392,9 @@ Route::post('/ViaticoSave', [catalogoviaticosController::class, 'store']);
 Route::get('/ViaticoDelete', [catalogoviaticosController::class, 'store']);
 Route::get('/Tablaconceptoviaticos', [catalogoviaticosController::class, 'Tablaconceptoviaticos']);
 
+Route::post('/guardarhistorialconcepto',[catalogoviaticosController::class, 'guardarHistorialConcepto']);
+Route::get('/Tablahistorialconcepto', [catalogoviaticosController::class, 'Tablahistorialconcepto']);
+
 // CATALOGOS
 Route::get('/catalogoppt', function () {return view('RH.Catalogos.catalogo_ppt');});
 Route::get('/catalogodpt', function () {return view('RH.Catalogos.catalogo_dpt');});

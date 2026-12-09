@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Exception;
 use App\Models\organizacion\catalogoviaticosModel;
+use App\Models\organizacion\historialcatalogoconceptoModel;
+
 
 use DB;
 
@@ -45,6 +47,65 @@ class catalogoviaticosController extends Controller
         }
     }
 
+
+
+    public function guardarHistorialConcepto(Request $request)
+    {
+        try {
+
+            $historial = historialcatalogoconceptoModel::updateOrCreate(
+                [
+                    'CONCEPTO_ID' => $request->CONCEPTO_ID,
+                    'ANIO_HISTORIAL' => $request->ANIO_HISTORIAL
+                ],
+                [
+                    'DIARIO_NACIONAL' => $request->DIARIO_NACIONAL,
+                    'DIARIO_INTERNACIONAL' => $request->DIARIO_INTERNACIONAL,
+                    'DIARIO_DESAYUNO' => $request->DIARIO_DESAYUNO,
+                    'ACTIVO' => 1
+                ]
+            );
+
+            return response()->json([
+                'success' => true,
+                'message' => $historial->wasRecentlyCreated
+                    ? 'El registro se guardó correctamente en el historial.'
+                    : 'Las tarifas de este año se actualizaron correctamente.',
+                'data' => $historial
+            ]);
+        } catch (\Exception $e) {
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Ocurrió un error al guardar el historial.'
+            ], 500);
+        }
+    }
+
+
+
+
+
+    public function Tablahistorialconcepto(Request $request)
+    {
+        try {
+            $concepto = $request->get('concepto');
+
+            $tabla = historialcatalogoconceptoModel::where('CONCEPTO_ID', $concepto)
+                ->orderBy('ANIO_HISTORIAL', 'desc')
+                ->get();
+
+            return response()->json([
+                'data' => $tabla,
+                'msj' => 'Información consultada correctamente'
+            ]);
+        } catch (Exception $e) {
+            return response()->json([
+                'msj' => 'Error ' . $e->getMessage(),
+                'data' => 0
+            ]);
+        }
+    }
 
 
     public function store(Request $request)

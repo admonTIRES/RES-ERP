@@ -12,9 +12,11 @@ class catalogoviaticosModel extends Model
     protected $primaryKey = 'ID_CATALOGO_VIATICO';
     protected $table = 'catalogo_viaticos';
     protected $fillable = [
-      
         'NOMBRE_CONCEPTO',
-        'TARIFA_DEFINIDA',
+        'TARIFA_DIARIA_NACIONAL',
+        'TARIFA_DIARIA_INTERNACIONAL',
+        'TARIFA_DIARIA_DESAYUNO',
+        'ANIO_HISTORIAL',
         'ACTIVO'
     ];
     
