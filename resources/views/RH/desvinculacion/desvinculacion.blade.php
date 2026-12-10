@@ -81,7 +81,7 @@
                     <div class="mb-3">
                         <label>Convenio </label>
                         <div class="input-group">
-                            <input type="file" class="form-control" id="DOCUMENTO_CONVENIO" name="DOCUMENTO_CONVENIO" accept=".pdf" style="width: auto; flex: 1;" required>
+                            <input type="file" class="form-control" id="DOCUMENTO_CONVENIO" name="DOCUMENTO_CONVENIO" accept=".pdf" style="width: auto; flex: 1;" >
                             <button type="button" class="btn btn-light btn-sm ms-2" id="quitar_documento3" style="display:none;">Quitar archivo</button>
                         </div>
                     </div>
