@@ -401,9 +401,8 @@
                                                 Vo.Bo
                                             </a>
                                         </li>
-
-                                        <hr class="dropdown-divider">
                                         @if(auth()->user()->hasRoles(['Superusuario','Administrador','externo']))
+                                        <hr class="dropdown-divider">
                                         <li>
                                             <a class="dropdown-item" href="{{ url('/aprobardocumentosproveedor') }}">
                                                 Aprobación
@@ -442,9 +441,8 @@
                                                 Relación de pagos
                                             </a>
                                         </li>
-
-                                        <hr class="dropdown-divider">
                                         @if(auth()->user()->hasRoles(['Superusuario','Administrador','externo']))
+                                        <hr class="dropdown-divider">
                                         <li>
                                             <a class="dropdown-item" href="{{ url('/relacionpagosaprobar') }}">
                                                 Aprobación
