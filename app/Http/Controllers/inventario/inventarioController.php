@@ -582,19 +582,17 @@ class inventarioController extends Controller
 
     public function descargarInventario()
     {
-         $inventario = inventarioModel::all();
-
-
-
+        $inventario = inventarioModel::all();
 
         $spreadsheet = new Spreadsheet();
         $hoja = $spreadsheet->getActiveSheet();
         $hoja->setTitle('Activo fijo');
 
         // Fila 1: título.
-        $hoja->mergeCells('A1:H1');
+        $hoja->mergeCells('A1:J1');
         $hoja->setCellValue('A1', 'Inventario');
-        $hoja->getStyle('A1:H1')->applyFromArray([
+
+        $hoja->getStyle('A1:J1')->applyFromArray([
             'font' => [
                 'bold' => true,
                 'size' => 16,
@@ -609,6 +607,7 @@ class inventarioController extends Controller
                 'vertical' => Alignment::VERTICAL_CENTER,
             ],
         ]);
+
         $hoja->getRowDimension(1)->setRowHeight(30);
 
         // Fila 2: encabezados.
@@ -616,18 +615,20 @@ class inventarioController extends Controller
             'A2' => '#',
             'B2' => 'Descripción',
             'C2' => 'Cantidad',
-            'D2' => 'Marca',
-            'E2' => 'Modelo',
-            'F2' => 'Serie',
-            'G2' => 'Ubicación',
-            'H2' => 'Código de identificación',
+            'D2' => 'Precio Unitario (MXN)',
+            'E2' => 'Marca',
+            'F2' => 'Modelo',
+            'G2' => 'Serie',
+            'H2' => 'Ubicación',
+            'I2' => 'Tipo',
+            'J2' => 'Código de identificación',
         ];
 
         foreach ($encabezados as $celda => $titulo) {
             $hoja->setCellValue($celda, $titulo);
         }
 
-        $hoja->getStyle('A2:H2')->applyFromArray([
+        $hoja->getStyle('A2:J2')->applyFromArray([
             'font' => [
                 'bold' => true,
                 'color' => ['rgb' => 'FFFFFF'],
@@ -642,6 +643,7 @@ class inventarioController extends Controller
                 'wrapText' => true,
             ],
         ]);
+
         $hoja->getRowDimension(2)->setRowHeight(32);
 
         // Fila 3 en adelante: artículos.
@@ -649,22 +651,76 @@ class inventarioController extends Controller
         $numero = 1;
 
         foreach ($inventario as $articulo) {
+
             $cantidad = (string) ($articulo->CANTIDAD_EQUIPO ?? '');
             $unidad = trim((string) ($articulo->UNIDAD_MEDIDA ?? ''));
 
             $cantidadConUnidad = $cantidad;
+
             if ($unidad !== '') {
                 $cantidadConUnidad .= ' (' . $unidad . ')';
             }
 
             $hoja->setCellValue("A{$fila}", $numero);
-            $hoja->setCellValueExplicit("B{$fila}", (string) ($articulo->DESCRIPCION_EQUIPO ?? ''), DataType::TYPE_STRING);
-            $hoja->setCellValueExplicit("C{$fila}", $cantidadConUnidad, DataType::TYPE_STRING);
-            $hoja->setCellValueExplicit("D{$fila}", (string) ($articulo->MARCA_EQUIPO ?? ''), DataType::TYPE_STRING);
-            $hoja->setCellValueExplicit("E{$fila}", (string) ($articulo->MODELO_EQUIPO ?? ''), DataType::TYPE_STRING);
-            $hoja->setCellValueExplicit("F{$fila}", (string) ($articulo->SERIE_EQUIPO ?? ''), DataType::TYPE_STRING);
-            $hoja->setCellValueExplicit("G{$fila}", (string) ($articulo->UBICACION_EQUIPO ?? ''), DataType::TYPE_STRING);
-            $hoja->setCellValueExplicit("H{$fila}", (string) ($articulo->CODIGO_EQUIPO ?? ''), DataType::TYPE_STRING);
+
+            $hoja->setCellValueExplicit(
+                "B{$fila}",
+                (string) ($articulo->DESCRIPCION_EQUIPO ?? ''),
+                DataType::TYPE_STRING
+            );
+
+            $hoja->setCellValueExplicit(
+                "C{$fila}",
+                $cantidadConUnidad,
+                DataType::TYPE_STRING
+            );
+
+            // Precio unitario.
+            if (is_numeric($articulo->UNITARIO_EQUIPO)) {
+                $hoja->setCellValue(
+                    "D{$fila}",
+                    (float) $articulo->UNITARIO_EQUIPO
+                );
+            } else {
+                $hoja->setCellValue("D{$fila}", '');
+            }
+
+            $hoja->setCellValueExplicit(
+                "E{$fila}",
+                (string) ($articulo->MARCA_EQUIPO ?? ''),
+                DataType::TYPE_STRING
+            );
+
+            $hoja->setCellValueExplicit(
+                "F{$fila}",
+                (string) ($articulo->MODELO_EQUIPO ?? ''),
+                DataType::TYPE_STRING
+            );
+
+            $hoja->setCellValueExplicit(
+                "G{$fila}",
+                (string) ($articulo->SERIE_EQUIPO ?? ''),
+                DataType::TYPE_STRING
+            );
+
+            $hoja->setCellValueExplicit(
+                "H{$fila}",
+                (string) ($articulo->UBICACION_EQUIPO ?? ''),
+                DataType::TYPE_STRING
+            );
+
+            // Tipo de equipo.
+            $hoja->setCellValueExplicit(
+                "I{$fila}",
+                (string) ($articulo->TIPO_EQUIPO ?? ''),
+                DataType::TYPE_STRING
+            );
+
+            $hoja->setCellValueExplicit(
+                "J{$fila}",
+                (string) ($articulo->CODIGO_EQUIPO ?? ''),
+                DataType::TYPE_STRING
+            );
 
             $fila++;
             $numero++;
@@ -672,23 +728,41 @@ class inventarioController extends Controller
 
         $ultimaFila = max(2, $fila - 1);
 
-        $hoja->getStyle("A2:H{$ultimaFila}")->getBorders()->getAllBorders()->setBorderStyle(
-            Border::BORDER_THIN
-        );
+        // Bordes de toda la tabla.
+        $hoja->getStyle("A2:J{$ultimaFila}")
+            ->getBorders()
+            ->getAllBorders()
+            ->setBorderStyle(Border::BORDER_THIN);
 
-        $hoja->getStyle("A3:A{$ultimaFila}")->getAlignment()->setHorizontal(
-            Alignment::HORIZONTAL_CENTER
-        );
+        if ($ultimaFila >= 3) {
 
+            // Centrar numeración.
+            $hoja->getStyle("A3:A{$ultimaFila}")
+                ->getAlignment()
+                ->setHorizontal(Alignment::HORIZONTAL_CENTER);
+
+            // Formato monetario para el precio unitario.
+            $hoja->getStyle("D3:D{$ultimaFila}")
+                ->getNumberFormat()
+                ->setFormatCode('"$"#,##0.00');
+
+            $hoja->getStyle("D3:D{$ultimaFila}")
+                ->getAlignment()
+                ->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+        }
+
+        // Anchos de las columnas.
         $anchos = [
             'A' => 8,
             'B' => 45,
             'C' => 22,
-            'D' => 22,
+            'D' => 25,
             'E' => 22,
-            'F' => 25,
-            'G' => 32,
-            'H' => 30,
+            'F' => 22,
+            'G' => 25,
+            'H' => 32,
+            'I' => 25,
+            'J' => 30,
         ];
 
         foreach ($anchos as $columna => $ancho) {
@@ -696,17 +770,22 @@ class inventarioController extends Controller
         }
 
         $hoja->freezePane('A3');
-        $hoja->setAutoFilter("A2:H{$ultimaFila}");
+        $hoja->setAutoFilter("A2:J{$ultimaFila}");
 
         $nombreArchivo = 'Lista activo fijo.xlsx';
+
         $writer = new Xlsx($spreadsheet);
 
-        return response()->streamDownload(function () use ($writer, $spreadsheet) {
-            $writer->save('php://output');
-            $spreadsheet->disconnectWorksheets();
-        }, $nombreArchivo, [
-            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        ]);
+        return response()->streamDownload(
+            function () use ($writer, $spreadsheet) {
+                $writer->save('php://output');
+                $spreadsheet->disconnectWorksheets();
+            },
+            $nombreArchivo,
+            [
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            ]
+        );
     }
 
     /////////////////////////////////// ENTRADA INVENTARIO /////////////////////////////////// 
