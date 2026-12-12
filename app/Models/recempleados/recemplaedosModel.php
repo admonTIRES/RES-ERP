@@ -76,6 +76,14 @@ class recemplaedosModel extends Model
 
         'APLAZAR_RETORNO_ALMACEN',
         'FECHA_APLAZAMIENTO',
-        'MOTIVO_APLAZAMIENTO'
+        'MOTIVO_APLAZAMIENTO',
+
+        'CARGO_ANTICIPO',
+        'CANTIDAD_ANTICIPO',
+        'MONEDA_ANTICIPO',
+        'CONCEPTOS_JSON',
+        'TOTAL_CONCEPTO',
+        'FECHA_INICIO_ANTICIPO',
+        'FECHA_FIN_ANTICIPO'
     ];
 }

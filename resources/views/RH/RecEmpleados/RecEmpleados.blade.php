@@ -36,8 +36,6 @@
                 <div class="modal-body">
                     {!! csrf_field() !!}
 
-
-
                     <div class="col-12 mb-3">
                         <label class="form-label">Seleccione el tipo *</label>
                         <select class="form-control" id="TIPO_SOLICITUD" name="TIPO_SOLICITUD" required>
@@ -45,16 +43,15 @@
                             <option value="1">Aviso de ausencia y/o permiso</option>
                             <option value="2">Salida de almacén de materiales y/o equipos</option>
                             <option value="3">Solicitud de Vacaciones</option>
+                            <option value="4">Solicitud de anticipo de gastos de viaje</option>
                         </select>
                     </div>
-
                     <div class="col-12 mt-3">
                         <div class="row">
                             <div class="col-9">
                                 <label class="form-label">Solicitante </label>
                                 <input type="text" class="form-control" value="{{ Auth::user()->EMPLEADO_NOMBRE }} {{ Auth::user()->EMPLEADO_APELLIDOPATERNO }} {{ Auth::user()->EMPLEADO_APELLIDOMATERNO }}" id="SOLICITANTE_SALIDA" name="SOLICITANTE_SALIDA" readonly>
                             </div>
-
                             <div class="col-3">
                                 <label class="form-label">Fecha de solicitud *</label>
                                 <div class="input-group">
@@ -66,35 +63,19 @@
                         </div>
                     </div>
 
-
-                    <div id="SOLIDA_ALMACEN" style="display: none;">
-
-                        <div id="SOLICITUD_MR">
-
-                            <div class="mt-3">
-                                <div class="row">
-                                    <div class="col-6 mb-3">
-                                        <label>Agregar material</label>
-                                        <button id="botonmaterial" id="botonmaterial" type="button" class="btn btn-danger ml-2 rounded-pill" title="Agregar">
-                                            <i class="bi bi-plus-circle-fill"></i>
-                                        </button>
-                                    </div>
+                    <div id="SALIDA_ALMACEN" style="display: none;">
+                        <div class="mt-3">
+                            <div class="row">
+                                <div class="col-6 mb-3">
+                                    <label>Agregar material</label>
+                                    <button id="botonmaterial" id="botonmaterial" type="button" class="btn btn-danger ml-2 rounded-pill" title="Agregar">
+                                        <i class="bi bi-plus-circle-fill"></i>
+                                    </button>
                                 </div>
-                                <div class="materialesdiv mt-4"></div>
                             </div>
+                            <div class="materialesdiv mt-4"></div>
                         </div>
-
                         <div class="col-12 mt-3 d-flex align-items-center">
-                            <!-- <label class="col-form-label me-3">¿El material y/o equipo retorna? *</label>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="MATERIAL_RETORNA_SALIDA" id="radio_si" value="Sí" required>
-                                <label class="form-check-label" for="radio_si">Sí</label>
-                            </div>
-                            <div class="form-check form-check-inline me-3">
-                                <input class="form-check-input" type="radio" name="MATERIAL_RETORNA_SALIDA" id="radio_no" value="No" required>
-                                <label class="form-check-label" for="radio_no">No</label>
-                            </div> -->
-
                             <div class="col-6" id="FECHA_ESTIMADA" style="display: none;">
                                 <label class="col-form-label me-2">Fecha estimada de retorno *</label>
                                 <div class="input-group">
@@ -104,10 +85,7 @@
                                 </div>
                             </div>
                         </div>
-
-
                     </div>
-
 
                     <div id="PERMISO_AUSENCIA" style="display: none;">
 
@@ -273,8 +251,78 @@
 
                     </div>
 
+                    <div id="SOLICITUD_ANTICIPO" style="display: none;">
+
+                        <div class="col-12 mt-3">
+                            <div class="row">
+                                <div class="col-6">
+                                    <label class="form-label">Cargo *</label>
+                                    <input type="text" class="form-control" id="CARGO_ANTICIPO" name="CARGO_ANTICIPO" readonly>
+                                </div>
+                                <!-- <div class="col-4">
+                                    <label class="form-label">Cantidad solicitada *</label>
+                                    <input type="number" class="form-control" id="CANTIDAD_ANTICIPO" name="CANTIDAD_ANTICIPO" readonly>
+                                </div> -->
+                                <div class="col-6">
+                                    <label class="form-label">Moneda *</label>
+                                    <select class="form-control" id="MONEDA_ANTICIPO" name="MONEDA_ANTICIPO" required>
+                                        <option value="" disabled selected>Seleccione una opción</option>
+                                        @foreach ($moneda as $catalogo)
+                                        <option value="{{ $catalogo->ID_MONEDA }}">{{ $catalogo->TIPO_MONEDA }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+
+
+                        <div class="col-12 mt-3">
+                            <div class="row">
+                                <div class="col-6">
+                                    <label class="form-label">Fecha inicio *</label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control mydatepicker" placeholder="aaaa-mm-dd" id="FECHA_INICIO_ANTICIPO" name="FECHA_INICIO_ANTICIPO" required>
+                                        <span class="input-group-text"><i class="bi bi-calendar-event"></i></span>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label">Fecha fin *</label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control mydatepicker" placeholder="aaaa-mm-dd" id="FECHA_FIN_ANTICIPO" name="FECHA_FIN_ANTICIPO" required>
+                                        <span class="input-group-text"><i class="bi bi-calendar-event"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="mt-3">
+                            <div class="row">
+                                <div class="col-6 mb-3">
+                                    <label>Agregar concepto</label>
+                                    <button id="botonconcepto" type="button" class="btn btn-danger ml-2 rounded-pill" title="Agregar">
+                                        <i class="bi bi-plus-circle-fill"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="conceptodiv mt-4"></div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-4 mx-auto  text-center">
+                                <div class="form-group">
+                                    <label>Total</label>
+                                    <input type="number" class="form-control floating-input text-center" id="TOTAL_CONCEPTO" name="TOTAL_CONCEPTO" step="0.01"
+                                        value="0.00" readonly>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
                     <div class="mt-3">
-                        <label>Observaciones *</label>
+                        <label>Observaciones / motivo *</label>
                         <textarea class="form-control" id="OBSERVACIONES_REC" name="OBSERVACIONES_REC" rows="3" required></textarea>
                     </div>
 
@@ -448,6 +496,13 @@
         </div>
     </div>
 </div>
+
+
+
+<script>
+    var viatico = @json($viatico);
+</script>
+
 
 
 @endsection

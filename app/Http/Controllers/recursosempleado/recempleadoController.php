@@ -18,10 +18,22 @@ use DB;
 
 use App\Models\recempleados\recemplaedosModel;
 use App\Models\organizacion\catalogocategoriaModel;
+use App\Models\capacitacion\monedaModel;
+
+use App\Models\organizacion\catalogoviaticosModel;
 
 
 class recempleadoController extends Controller
 {
+
+
+
+    public function index()
+    {
+        $moneda = monedaModel::where('ACTIVO', 1)->get();
+        $viatico = catalogoviaticosModel::where('ACTIVO', 1)->get();
+        return view('RH.RecEmpleados.RecEmpleados', compact('moneda', 'viatico'));
+    }
 
 
 
@@ -52,7 +64,6 @@ class recempleadoController extends Controller
             ], 500);
         }
     }
-
 
     public function obtenerDatosVacaciones()
     {
@@ -122,8 +133,6 @@ class recempleadoController extends Controller
         }
     }
 
-
-
     public function obtenerAreaSolicitante()
     {
         $usuario = auth()->user();
@@ -155,75 +164,6 @@ class recempleadoController extends Controller
             'area' => $area ? $area->NOMBRE : null
         ]);
     }
-
-
-    // public function obtenerContratoPorFechaPermiso($curp, Request $request)
-    // {
-    //     try {
-    //         $fechaInicial = $request->input('fecha_inicial');
-    //         $fechaFinal = $request->input('fecha_final');
-
-    //         Log::info("Permiso: Buscando contrato para CURP {$curp} entre {$fechaInicial} y {$fechaFinal}");
-
-    //         $contrato = DB::table('contratos_anexos_contratacion')
-    //             ->where('CURP', $curp)
-    //             ->orderBy('FECHAI_CONTRATO', 'desc')
-    //             ->first();
-
-    //         if (!$contrato) {
-    //             return response()->json(['success' => false, 'mensaje' => 'No se encontró contrato para esta CURP.']);
-    //         }
-
-    //         $renovacion = DB::table('renovacion_contrato')
-    //             ->where('CONTRATO_ID', $contrato->ID_CONTRATOS_ANEXOS)
-    //             ->where(function ($query) use ($fechaInicial, $fechaFinal) {
-    //                 $query->where(function ($q) use ($fechaInicial, $fechaFinal) {
-    //                     $q->where('FECHAI_RENOVACION', '<=', $fechaFinal)
-    //                         ->where('FECHAF_RENOVACION', '>=', $fechaInicial);
-    //                 });
-    //             })
-    //             ->orderBy('FECHAI_RENOVACION', 'desc')
-    //             ->first();
-
-    //         Log::info("Permiso: Resultado renovación:", (array) $renovacion);
-
-    //         if ($renovacion) {
-    //             return response()->json([
-    //                 'success' => true,
-    //                 'contrato' => [
-    //                     'ID_CONTRATOS_ANEXOS' => $contrato->ID_CONTRATOS_ANEXOS,
-    //                     'NOMBRE_DOCUMENTO_CONTRATO' =>  $contrato->NOMBRE_DOCUMENTO_CONTRATO,
-    //                     'FECHAI_CONTRATO' => $renovacion->FECHAI_RENOVACION,
-    //                     'VIGENCIA_CONTRATO' => $renovacion->FECHAF_RENOVACION,
-    //                 ]
-    //             ]);
-    //         }
-
-    //         if (
-    //             $contrato->FECHAI_CONTRATO <= $fechaFinal &&
-    //             $contrato->VIGENCIA_CONTRATO >= $fechaInicial
-    //         ) {
-    //             return response()->json([
-    //                 'success' => true,
-    //                 'contrato' => [
-    //                     'ID_CONTRATOS_ANEXOS' => $contrato->ID_CONTRATOS_ANEXOS,
-    //                     'NOMBRE_DOCUMENTO_CONTRATO' => $contrato->NOMBRE_DOCUMENTO_CONTRATO,
-    //                     'FECHAI_CONTRATO' => $contrato->FECHAI_CONTRATO,
-    //                     'VIGENCIA_CONTRATO' => $contrato->VIGENCIA_CONTRATO,
-    //                 ]
-    //             ]);
-    //         }
-
-    //         return response()->json([
-    //             'success' => false,
-    //             'mensaje' => 'No hay contrato dentro de las fechas seleccionadas.'
-    //         ]);
-    //     } catch (\Exception $e) {
-    //         Log::error("Error en obtenerContratoPorFechaPermiso: " . $e->getMessage());
-    //         return response()->json(['success' => false, 'error' => $e->getMessage()], 500);
-    //     }
-    // }
-
 
     public function obtenerContratoPorFechaPermiso($curp, Request $request)
     {
@@ -286,78 +226,6 @@ class recempleadoController extends Controller
             return response()->json(['success' => false, 'error' => $e->getMessage()], 500);
         }
     }
-
-
-    
-
-    // public function obtenerContratoPorFechaVacaciones($curp, Request $request)
-    // {
-    //     try {
-    //         $fechaInicio = $request->input('fecha_inicio_vacaciones');
-    //         $fechaFin = $request->input('fecha_terminacion_vacaciones');
-
-    //         Log::info("Vacaciones: Buscando contrato para CURP {$curp} entre {$fechaInicio} y {$fechaFin}");
-
-    //         $contrato = DB::table('contratos_anexos_contratacion')
-    //             ->where('CURP', $curp)
-    //             ->orderBy('FECHAI_CONTRATO', 'desc')
-    //             ->first();
-
-    //         if (!$contrato) {
-    //             return response()->json(['success' => false, 'mensaje' => 'No se encontró contrato para esta CURP.']);
-    //         }
-
-    //         $renovacion = DB::table('renovacion_contrato')
-    //             ->where('CONTRATO_ID', $contrato->ID_CONTRATOS_ANEXOS)
-    //             ->where(function ($query) use ($fechaInicio, $fechaFin) {
-    //                 $query->where(function ($q) use ($fechaInicio, $fechaFin) {
-    //                     $q->where('FECHAI_RENOVACION', '<=', $fechaFin)
-    //                         ->where('FECHAF_RENOVACION', '>=', $fechaInicio);
-    //                 });
-    //             })
-    //             ->orderBy('FECHAI_RENOVACION', 'desc')
-    //             ->first();
-
-    //         Log::info("Vacaciones: Resultado renovación:", (array) $renovacion);
-
-    //         if ($renovacion) {
-    //             return response()->json([
-    //                 'success' => true,
-    //                 'contrato' => [
-    //                     'ID_CONTRATOS_ANEXOS' => $contrato->ID_CONTRATOS_ANEXOS,
-    //                     'NOMBRE_DOCUMENTO_CONTRATO' =>  $contrato->NOMBRE_DOCUMENTO_CONTRATO,
-    //                     'FECHAI_CONTRATO' => $renovacion->FECHAI_RENOVACION,
-    //                     'VIGENCIA_CONTRATO' => $renovacion->FECHAF_RENOVACION,
-    //                 ]
-    //             ]);
-    //         }
-
-    //         if (
-    //             $contrato->FECHAI_CONTRATO <= $fechaFin &&
-    //             $contrato->VIGENCIA_CONTRATO >= $fechaInicio
-    //         ) {
-    //             return response()->json([
-    //                 'success' => true,
-    //                 'contrato' => [
-    //                     'ID_CONTRATOS_ANEXOS' => $contrato->ID_CONTRATOS_ANEXOS,
-    //                     'NOMBRE_DOCUMENTO_CONTRATO' => $contrato->NOMBRE_DOCUMENTO_CONTRATO,
-    //                     'FECHAI_CONTRATO' => $contrato->FECHAI_CONTRATO,
-    //                     'VIGENCIA_CONTRATO' => $contrato->VIGENCIA_CONTRATO,
-    //                 ]
-    //             ]);
-    //         }
-
-    //         return response()->json([
-    //             'success' => false,
-    //             'mensaje' => 'No hay contrato dentro de las fechas seleccionadas.'
-    //         ]);
-    //     } catch (\Exception $e) {
-    //         Log::error("Error en obtenerContratoPorFechaVacaciones: " . $e->getMessage());
-    //         return response()->json(['success' => false, 'error' => $e->getMessage()], 500);
-    //     }
-    // }
-
-
 
     public function obtenerContratoPorFechaVacaciones($curp, Request $request)
     {
@@ -423,8 +291,6 @@ class recempleadoController extends Controller
 
 
 
-
-
     public function Tablarecempleados()
     {
         try {
@@ -437,14 +303,20 @@ class recempleadoController extends Controller
 
             foreach ($tabla as $value) {
 
+
                 if ($value->TIPO_SOLICITUD == 1) {
                     $value->TIPO_SOLICITUD_TEXTO = 'Aviso de ausencia y/o permiso';
                 } elseif ($value->TIPO_SOLICITUD == 2) {
                     $value->TIPO_SOLICITUD_TEXTO = 'Salida de almacén de materiales y/o equipos';
-                } else {
+                } elseif ($value->TIPO_SOLICITUD == 3) {
                     $value->TIPO_SOLICITUD_TEXTO = 'Solicitud de Vacaciones';
+                } elseif ($value->TIPO_SOLICITUD == 4) {
+                    $value->TIPO_SOLICITUD_TEXTO = 'Solicitud de anticipo de gastos de viaje';
+                } else {
+                    $value->TIPO_SOLICITUD_TEXTO = '---';
                 }
 
+                
                 if ($value->TIPO_SOLICITUD == 2) {
                     if ($value->ESTADO_APROBACION == 'Aprobada') {
                         $value->ESTADO_REVISION = '<span class="badge bg-success">✔</span>';
@@ -513,11 +385,6 @@ class recempleadoController extends Controller
 
 
     //////////////////////////// SOLICITUDES PARA Vo.Bo ////////////////////////////
-
-
-  
-
-
 
     public function Tablarecempleadovobo()
     {
@@ -668,11 +535,7 @@ class recempleadoController extends Controller
         }
     }
 
-
-
-
     //////////////////////////// SOLICITUDES PARA APROBACION  ////////////////////////////
-
 
     public function mostrardocumentosrecempleados($id)
     {
@@ -683,18 +546,6 @@ class recempleadoController extends Controller
     public function Tablarecempleadoaprobacion()
     {
         try {
-
-            // $tabla = recemplaedosModel::where('DAR_BUENO', 1)
-            //     ->where(function ($query) {
-            //         $query->whereNull('SUBIR_DOCUMENTO')
-            //             ->orWhereNotIn('SUBIR_DOCUMENTO', ['Sí']);
-            //     })
-            //     ->where(function ($query) {
-            //         $query->whereNull('JEFE_ID')
-            //             ->orWhere('JEFE_ID', '!=', Auth::id());
-            //     })
-            //     ->orderBy('FECHA_SALIDA', 'asc')
-            //     ->get();
 
             $tabla = recemplaedosModel::where('DAR_BUENO', 1)
 
@@ -716,11 +567,6 @@ class recempleadoController extends Controller
 
                 ->orderBy('FECHA_SALIDA', 'asc')
                 ->get();
-
-
-
-
-
 
 
             foreach ($tabla as $value) {
@@ -773,7 +619,7 @@ class recempleadoController extends Controller
                 } else {
                     $value->DESCARGAR_FORMATOS = '<button type="button" class="btn btn-secondary btn-custom rounded-pill " disabled><i class="bi bi-ban"></i></button>';
                 }
-}
+        }
 
             return response()->json([
                 'data' => $tabla,
@@ -787,7 +633,7 @@ class recempleadoController extends Controller
         }
     }
 
-
+    //////////////////////////// SOLICITUD DE ANTICIPO DE GASTOS DE VIAJE - Vo.Bo  ////////////////////////////
 
     public function store(Request $request)
     {
@@ -797,7 +643,6 @@ class recempleadoController extends Controller
                     if ($request->ID_FORMULARIO_RECURSOS_EMPLEADOS == 0) {
                         DB::statement('ALTER TABLE formulario_recempleados AUTO_INCREMENT=1;');
 
-
                         $materialesJson = is_string($request->MATERIALES_JSON)
                             ? $request->MATERIALES_JSON
                             : json_encode($request->MATERIALES_JSON, JSON_UNESCAPED_UNICODE);
@@ -805,10 +650,8 @@ class recempleadoController extends Controller
                         $mrs = recemplaedosModel::create(array_merge(
                             $request->except(['MATERIALES_JSON']),
                             [
-                               
                                 'USUARIO_ID' => auth()->user()->ID_USUARIO,
                                 'CURP' => auth()->user()->CURP,
-
                                 'MATERIALES_JSON' => $materialesJson
                             ]
                         ));
@@ -820,9 +663,7 @@ class recempleadoController extends Controller
                     } else {
                         if (isset($request->ELIMINAR)) {
                             $estado = $request->ELIMINAR == 1 ? 0 : 1;
-                            recemplaedosModel::where('ID_FORMULARIO_RECURSOS_EMPLEADOS', $request->ID_FORMULARIO_RECURSOS_EMPLEADOS)
-                                ->update(['ACTIVO' => $estado]);
-
+                            recemplaedosModel::where('ID_FORMULARIO_RECURSOS_EMPLEADOS', $request->ID_FORMULARIO_RECURSOS_EMPLEADOS)->update(['ACTIVO' => $estado]);
                             return response()->json([
                                 'code' => 1,
                                 'mr' => $estado == 0 ? 'Desactivada' : 'Activada'
@@ -831,7 +672,6 @@ class recempleadoController extends Controller
                             $mrs = recemplaedosModel::find($request->ID_FORMULARIO_RECURSOS_EMPLEADOS);
                             if ($mrs) {
                                 $datos = $request->except(['USUARIO_ID','CURP']);
-
                                 if (isset($datos['MATERIALES_JSON'])) {
                                     $datos['MATERIALES_JSON'] = is_string($datos['MATERIALES_JSON'])
                                         ? $datos['MATERIALES_JSON']
@@ -845,7 +685,6 @@ class recempleadoController extends Controller
                                     'mr' => 'Actualizada'
                                 ]);
                             }
-
                             return response()->json([
                                 'code' => 0,
                                 'msj' => 'MR no encontrada'
@@ -854,14 +693,9 @@ class recempleadoController extends Controller
                     }
                     break;
 
-
-
                 case 2:
                     if ($request->ID_FORMULARIO_RECURSOS_EMPLEADOS == 0) {
                         DB::statement('ALTER TABLE formulario_recempleados AUTO_INCREMENT=1;');
-
-
-
 
                         $materialesJson = is_string($request->MATERIALES_JSON)
                             ? $request->MATERIALES_JSON
@@ -870,10 +704,8 @@ class recempleadoController extends Controller
                         $mrs = recemplaedosModel::create(array_merge(
                             $request->except(['MATERIALES_JSON']),
                             [
-
                                 'USUARIO_ID' => auth()->user()->ID_USUARIO,
                                 'CURP' => auth()->user()->CURP,
-
                                 'MATERIALES_JSON' => $materialesJson
                             ]
                         ));
@@ -885,9 +717,7 @@ class recempleadoController extends Controller
                     } else {
                         if (isset($request->ELIMINAR)) {
                             $estado = $request->ELIMINAR == 1 ? 0 : 1;
-                            recemplaedosModel::where('ID_FORMULARIO_RECURSOS_EMPLEADOS', $request->ID_FORMULARIO_RECURSOS_EMPLEADOS)
-                                ->update(['ACTIVO' => $estado]);
-
+                            recemplaedosModel::where('ID_FORMULARIO_RECURSOS_EMPLEADOS', $request->ID_FORMULARIO_RECURSOS_EMPLEADOS)->update(['ACTIVO' => $estado]);
                             return response()->json([
                                 'code' => 1,
                                 'mr' => $estado == 0 ? 'Desactivada' : 'Activada'
@@ -896,18 +726,13 @@ class recempleadoController extends Controller
                             $mrs = recemplaedosModel::find($request->ID_FORMULARIO_RECURSOS_EMPLEADOS);
                             if ($mrs) {
                                 $datos = $request->except(['USUARIO_ID', 'CURP']);
-
                                 if (isset($datos['MATERIALES_JSON'])) {
                                     $datos['MATERIALES_JSON'] = is_string($datos['MATERIALES_JSON'])
                                         ? $datos['MATERIALES_JSON']
                                         : json_encode($datos['MATERIALES_JSON'], JSON_UNESCAPED_UNICODE);
                                 }
-
                                 $datos['JEFE_ID'] = auth()->user()->ID_USUARIO;
-
-
                                 $mrs->update($datos);
-
                                 return response()->json([
                                     'code' => 1,
                                     'mr' => 'Actualizada'
@@ -921,102 +746,6 @@ class recempleadoController extends Controller
                         }
                     }
                     break;
-
-
-                // case 3:
-                //     if ($request->ID_FORMULARIO_RECURSOS_EMPLEADOS == 0) {
-                //         DB::statement('ALTER TABLE formulario_recempleados AUTO_INCREMENT=1;');
-
-                //         $materialesJson = is_string($request->MATERIALES_JSON)
-                //             ? $request->MATERIALES_JSON
-                //             : json_encode($request->MATERIALES_JSON, JSON_UNESCAPED_UNICODE);
-
-                //         $mrs = recemplaedosModel::create(array_merge(
-                //             $request->except(['MATERIALES_JSON', 'DOCUMENTO_SOLICITUD']),
-                //             [
-                //                 'USUARIO_ID' => auth()->user()->ID_USUARIO,
-                //                 'CURP' => auth()->user()->CURP,
-                //                 'MATERIALES_JSON' => $materialesJson
-                //             ]
-                //         ));
-
-                //         if ($request->hasFile('DOCUMENTO_SOLICITUD')) {
-                //             $documento = $request->file('DOCUMENTO_SOLICITUD');
-                //             $curp = auth()->user()->CURP;
-                //             $idDocumento = $mrs->ID_FORMULARIO_RECURSOS_EMPLEADOS;
-
-                //             $nombreArchivo = preg_replace('/[^A-Za-z0-9áéíóúÁÉÍÓÚñÑ\-]/u', '_', pathinfo($documento->getClientOriginalName(), PATHINFO_FILENAME))
-                //                 . '.' . $documento->getClientOriginalExtension();
-
-                //             $rutaCarpeta = 'reclutamiento/' . $curp . '/Formatos de solicitud/' . $idDocumento;
-                //             $rutaCompleta = $documento->storeAs($rutaCarpeta, $nombreArchivo);
-
-                //             $mrs->DOCUMENTO_SOLICITUD = $rutaCompleta;
-                //             $mrs->save();
-                //         }
-
-                //         return response()->json([
-                //             'code' => 1,
-                //             'mr' => $mrs
-                //         ]);
-                //     } else {
-                //         if (isset($request->ELIMINAR)) {
-                //             $estado = $request->ELIMINAR == 1 ? 0 : 1;
-                //             recemplaedosModel::where('ID_FORMULARIO_RECURSOS_EMPLEADOS', $request->ID_FORMULARIO_RECURSOS_EMPLEADOS)
-                //                 ->update(['ACTIVO' => $estado]);
-
-                //             return response()->json([
-                //                 'code' => 1,
-                //                 'mr' => $estado == 0 ? 'Desactivada' : 'Activada'
-                //             ]);
-                //         } else {
-                //             $mrs = recemplaedosModel::find($request->ID_FORMULARIO_RECURSOS_EMPLEADOS);
-
-                //             if ($mrs) {
-                //                 $datos = $request->except(['USUARIO_ID', 'CURP', 'DOCUMENTO_SOLICITUD']);
-
-                //                 if (isset($datos['MATERIALES_JSON'])) {
-                //                     $datos['MATERIALES_JSON'] = is_string($datos['MATERIALES_JSON'])
-                //                         ? $datos['MATERIALES_JSON']
-                //                         : json_encode($datos['MATERIALES_JSON'], JSON_UNESCAPED_UNICODE);
-                //                 }
-
-                //                 $datos['AUTORIZO_ID'] = auth()->user()->ID_USUARIO;
-
-                //                 $mrs->update($datos);
-
-                //                 if ($request->hasFile('DOCUMENTO_SOLICITUD')) {
-                //                     if ($mrs->DOCUMENTO_SOLICITUD && Storage::exists($mrs->DOCUMENTO_SOLICITUD)) {
-                //                         Storage::delete($mrs->DOCUMENTO_SOLICITUD);
-                //                     }
-
-                //                     $documento = $request->file('DOCUMENTO_SOLICITUD');
-                //                     $curp = $mrs->CURP;
-                //                     $idDocumento = $mrs->ID_FORMULARIO_RECURSOS_EMPLEADOS;
-
-                //                     $nombreArchivo = preg_replace('/[^A-Za-z0-9áéíóúÁÉÍÓÚñÑ\-]/u', '_', pathinfo($documento->getClientOriginalName(), PATHINFO_FILENAME))
-                //                         . '.' . $documento->getClientOriginalExtension();
-
-                //                     $rutaCarpeta = 'reclutamiento/' . $curp . '/Formatos de solicitud/' . $idDocumento;
-                //                     $rutaCompleta = $documento->storeAs($rutaCarpeta, $nombreArchivo);
-
-                //                     $mrs->DOCUMENTO_SOLICITUD = $rutaCompleta;
-                //                     $mrs->save();
-                //                 }
-
-                //                 return response()->json([
-                //                     'code' => 1,
-                //                     'mr' => 'Actualizada'
-                //                 ]);
-                //             }
-
-                //             return response()->json([
-                //                 'code' => 0,
-                //                 'msj' => 'MR no encontrada'
-                //             ], 404);
-                //         }
-                //     }
-                //     break;
 
                 case 3:
                     if ($request->ID_FORMULARIO_RECURSOS_EMPLEADOS == 0) {
@@ -1039,13 +768,10 @@ class recempleadoController extends Controller
                             $documento = $request->file('DOCUMENTO_SOLICITUD');
                             $curp = auth()->user()->CURP;
                             $idDocumento = $mrs->ID_FORMULARIO_RECURSOS_EMPLEADOS;
-
                             $nombreArchivo = preg_replace('/[^A-Za-z0-9áéíóúÁÉÍÓÚñÑ\-]/u', '_', pathinfo($documento->getClientOriginalName(), PATHINFO_FILENAME))
                                 . '.' . $documento->getClientOriginalExtension();
-
                             $rutaCarpeta = 'reclutamiento/' . $curp . '/Formatos de solicitud/' . $idDocumento;
                             $rutaCompleta = $documento->storeAs($rutaCarpeta, $nombreArchivo);
-
                             $mrs->DOCUMENTO_SOLICITUD = $rutaCompleta;
                             $mrs->save();
                         }
@@ -1054,12 +780,11 @@ class recempleadoController extends Controller
                             'code' => 1,
                             'mr' => $mrs
                         ]);
+
                     } else {
                         if (isset($request->ELIMINAR)) {
                             $estado = $request->ELIMINAR == 1 ? 0 : 1;
-                            recemplaedosModel::where('ID_FORMULARIO_RECURSOS_EMPLEADOS', $request->ID_FORMULARIO_RECURSOS_EMPLEADOS)
-                                ->update(['ACTIVO' => $estado]);
-
+                            recemplaedosModel::where('ID_FORMULARIO_RECURSOS_EMPLEADOS', $request->ID_FORMULARIO_RECURSOS_EMPLEADOS)->update(['ACTIVO' => $estado]);
                             return response()->json([
                                 'code' => 1,
                                 'mr' => $estado == 0 ? 'Desactivada' : 'Activada'
@@ -1117,7 +842,6 @@ class recempleadoController extends Controller
                     }
                     break;
 
-               
                 case 4:
                     if ($request->ID_FORMULARIO_RECURSOS_EMPLEADOS == 0) {
                         DB::statement('ALTER TABLE formulario_recempleados AUTO_INCREMENT=1;');
@@ -1129,10 +853,8 @@ class recempleadoController extends Controller
                         $mrs = recemplaedosModel::create(array_merge(
                             $request->except(['MATERIALES_JSON']),
                             [
-
                                 'USUARIO_ID' => auth()->user()->ID_USUARIO,
                                 'CURP' => auth()->user()->CURP,
-
                                 'MATERIALES_JSON' => $materialesJson
                             ]
                         ));
@@ -1141,12 +863,11 @@ class recempleadoController extends Controller
                             'code' => 1,
                             'mr' => $mrs
                         ]);
+
                     } else {
                         if (isset($request->ELIMINAR)) {
                             $estado = $request->ELIMINAR == 1 ? 0 : 1;
-                            recemplaedosModel::where('ID_FORMULARIO_RECURSOS_EMPLEADOS', $request->ID_FORMULARIO_RECURSOS_EMPLEADOS)
-                                ->update(['ACTIVO' => $estado]);
-
+                            recemplaedosModel::where('ID_FORMULARIO_RECURSOS_EMPLEADOS', $request->ID_FORMULARIO_RECURSOS_EMPLEADOS)->update(['ACTIVO' => $estado]);
                             return response()->json([
                                 'code' => 1,
                                 'mr' => $estado == 0 ? 'Desactivada' : 'Activada'
@@ -1161,10 +882,7 @@ class recempleadoController extends Controller
                                         ? $datos['MATERIALES_JSON']
                                         : json_encode($datos['MATERIALES_JSON'], JSON_UNESCAPED_UNICODE);
                                 }
-
                                 $datos['AUTORIZO_ID'] = auth()->user()->ID_USUARIO;
-
-
                                 $mrs->update($datos);
 
                                 return response()->json([
@@ -1180,9 +898,6 @@ class recempleadoController extends Controller
                         }
                     }
                     break;
-
-
-
 
                 default:
                     return response()->json([

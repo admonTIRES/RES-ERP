@@ -4,34 +4,32 @@ ID_FORMULARIO_RECURSOS_EMPLEADOS = 0
 
 
 
-const Modalmr = document.getElementById('miModal_RECURSOSEMPLEADOS');
-Modalmr.addEventListener('hidden.bs.modal', event => {
-
+const ModalREC = document.getElementById('miModal_RECURSOSEMPLEADOS');
+ModalREC.addEventListener('hidden.bs.modal', event => {
 
     ID_FORMULARIO_RECURSOS_EMPLEADOS = 0;
     document.getElementById('formularioRECURSOSEMPLEADO').reset();
 
-
-
     $('#FECHA_ESTIMADA').hide();
-    $('#SOLIDA_ALMACEN').hide();
+    $('#SALIDA_ALMACEN').hide();
     $('#PERMISO_AUSENCIA').hide();
     $('#SOLICITUD_VACACIONES').hide();
+    $('#SOLICITUD_ANTICIPO').hide();
     $('#EXPLIQUE_PERMISO').hide();
     $('#DIV_FIRMAR').show();
     $('#VISTO_BUENO_JEFE').hide();
-    
     $('#APROBACION_DIRECCION').hide();
     $('#DIV_FIRMA_ALMACENISTA').hide();
     
     document.querySelector('.materialesdiv').innerHTML = '';
     contadorMateriales = 1;
 
+    document.querySelector('.conceptodiv').innerHTML = '';
+    contadorConceptos = 1;
 
     document.getElementById("guardaRECEMPLEADOS").disabled = false;
 
-
-     const inputFecha = document.getElementById("FECHA_SALIDA");
+    const inputFecha = document.getElementById("FECHA_SALIDA");
     if (inputFecha) {
         inputFecha.classList.remove("is-invalid"); 
     }
@@ -125,17 +123,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         contenedorMateriales.appendChild(divMaterial);
 
-
         contadorMateriales++;
-
-        // const botonEliminar = divMaterial.querySelector('.botonEliminarMaterial');
-        // botonEliminar.addEventListener('click', function () {
-        //     contenedorMateriales.removeChild(divMaterial);
-        //     actualizarNumerosOrden(); 
-        //     revisarSelects(); 
-        // });
-        
-        
+    
         document.getElementById("guardaRECEMPLEADOS").disabled = false;
 
     
@@ -158,9 +147,6 @@ document.addEventListener("DOMContentLoaded", function () {
  
 });
 
-
-
-
  function actualizarNumerosOrden() {
         const materiales = document.querySelectorAll('.material-item');
         let nuevoContador = 1;
@@ -171,7 +157,217 @@ document.addEventListener("DOMContentLoaded", function () {
         contadorMateriales = nuevoContador;
 }
     
-   
+/// CONCEPTOS
+
+
+
+let contadorConceptos = 1; 
+
+
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const botonMaterial = document.getElementById('botonconcepto');
+    const contenedorConceptos = document.querySelector('.conceptodiv');
+    const btnGuardar = document.getElementById("guardaRECEMPLEADOS");
+    const inputTotalGeneral = document.getElementById("TOTAL_CONCEPTO");
+
+    botonMaterial.addEventListener('click', function () {
+        agregarMaterial();
+    });
+
+    function convertirCentavos(valor) {
+
+        const partes = String(valor || "0").split(".");
+        const enteros = Number(partes[0]) || 0;
+        const decimales = Number(
+            (partes[1] || "").padEnd(2, "0").slice(0, 2)
+        );
+
+        return (enteros * 100) + decimales;
+    }
+
+    function formatoImporte(centavos) {
+
+        const enteros = Math.trunc(centavos / 100);
+        const decimales = String(centavos % 100).padStart(2, "0");
+
+        return `${enteros}.${decimales}`;
+    }
+
+    function calcularTotalGeneral() {
+
+        let totalGeneral = 0;
+
+        contenedorConceptos.querySelectorAll('.total').forEach(input => {
+
+            totalGeneral += convertirCentavos(input.value);
+
+        });
+
+        inputTotalGeneral.value = formatoImporte(totalGeneral);
+    }
+
+    function agregarMaterial() {
+
+        const divMaterial = document.createElement('div');
+
+        divMaterial.classList.add('row', 'concepto-item', 'mt-1');
+
+        divMaterial.innerHTML = `
+            <div class="col-1 mt-2">
+                <label class="form-label">N°</label>
+                <input type="text" class="form-control" name="NUMERO_CONCEPTO" value="${contadorConceptos}" readonly>
+            </div>
+
+            <div class="col-4 mt-2">
+                <label class="form-label">Concepto *</label>
+                <select class="form-control select-concepto" name="CONCEPTO" required>
+                    <option value="" disabled selected>Seleccione una opción</option>
+                </select>
+            </div>
+
+            <div class="col-2 mt-2">
+                <label class="form-label">Tarifa *</label>
+                <input type="number" class="form-control tarifa" name="TARIFA" min="0" step="0.01" required>
+            </div>
+
+            <div class="col-2 mt-2">
+                <label class="form-label">Cantidad *</label>
+                <input type="number" class="form-control cantidad" name="CANTIDAD" min="1" step="1" required>
+            </div>
+
+            <div class="col-2 mt-2">
+                <label class="form-label">Total</label>
+                <input type="number" class="form-control total" name="TOTAL" step="0.01" value="0.00" readonly required>
+            </div>
+
+            <div class="col-1 mt-3">
+                <br>
+                <button type="button" class="btn btn-danger botonEliminarMaterial" title="Eliminar">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </div>
+        `;
+
+        contenedorConceptos.appendChild(divMaterial);
+
+        contadorConceptos++;
+
+        btnGuardar.disabled = false;
+
+        const selectConcepto = divMaterial.querySelector('.select-concepto');
+        const inputTarifa = divMaterial.querySelector('.tarifa');
+        const inputCantidad = divMaterial.querySelector('.cantidad');
+        const inputTotal = divMaterial.querySelector('.total');
+
+        viatico.forEach(item => {
+
+            const option = document.createElement('option');
+
+            option.value = item.ID_CATALOGO_VIATICO;
+            option.textContent = item.NOMBRE_CONCEPTO;
+
+            selectConcepto.appendChild(option);
+
+        });
+
+        function calcularTotal() {
+
+            const tarifa = convertirCentavos(inputTarifa.value);
+            const cantidad = Math.trunc(Number(inputCantidad.value) || 0);
+
+            const total = tarifa * cantidad;
+
+            inputTotal.value = formatoImporte(total);
+
+            calcularTotalGeneral();
+        }
+
+        selectConcepto.addEventListener('change', function () {
+
+            const conceptoSeleccionado = viatico.find(item =>
+                String(item.ID_CATALOGO_VIATICO) === String(this.value)
+            );
+
+            inputTarifa.value = "";
+            inputTarifa.readOnly = false;
+
+            if (conceptoSeleccionado) {
+
+                const tarifaDefinida = conceptoSeleccionado.TARIFA_DEFINIDA;
+
+                if (tarifaDefinida !== null && tarifaDefinida !== undefined && String(tarifaDefinida).trim() !== "")
+                {
+
+                    if (Number.isFinite(Number(tarifaDefinida)) && Number(tarifaDefinida) >= 0)
+                    {
+
+                        inputTarifa.value = formatoImporte(convertirCentavos(tarifaDefinida));
+
+                        inputTarifa.readOnly = true;
+
+                    } else {
+
+                        console.error("La tarifa definida no es numérica:",tarifaDefinida);
+                        inputTarifa.value = "";
+                        inputTarifa.readOnly = false;
+                    }
+
+                } else {
+
+                    inputTarifa.value = "";
+                    inputTarifa.readOnly = false;
+
+                }
+
+            }
+
+            calcularTotal();
+
+        });
+
+        inputTarifa.addEventListener('input', calcularTotal);
+        inputCantidad.addEventListener('input', calcularTotal);
+
+        const botonEliminar = divMaterial.querySelector('.botonEliminarMaterial');
+
+        botonEliminar.addEventListener('click', function () {
+
+            contenedorConceptos.removeChild(divMaterial);
+
+            actualizarNumerosOrdenConcepto();
+
+            calcularTotalGeneral();
+
+            if (contenedorConceptos.querySelectorAll('.concepto-item').length === 0) {
+
+                btnGuardar.disabled = true;
+
+            }
+
+        });
+
+        calcularTotalGeneral();
+
+    }
+
+    calcularTotalGeneral();
+
+});
+
+ function actualizarNumerosOrdenConcepto() {
+        const materiales = document.querySelectorAll('.concepto-item');
+        let nuevoContadorConcepto = 1;
+        materiales.forEach(material => {
+            material.querySelector('input[name="NUMERO_CONCEPTO"]').value = nuevoContadorConcepto;
+            nuevoContadorConcepto++;
+        });
+        contadorConceptos = nuevoContadorConcepto;
+}
+
+
+
 $("#guardaRECEMPLEADOS").click(function (e) {
     e.preventDefault();
 
@@ -195,10 +391,25 @@ $("#guardaRECEMPLEADOS").click(function (e) {
             documentos.push(documento);
         });
 
+        var conceptos = [];
+        $(".concepto-item").each(function() {
+            var concepto = {
+
+                'CONCEPTO': $(this).find("select[name='CONCEPTO']").val(),
+                'TARIFA': $(this).find("input[name='TARIFA']").val(),
+                'CANTIDAD': $(this).find("input[name='CANTIDAD']").val(),
+                'TOTAL': $(this).find("input[name='TOTAL']").val(),
+            };
+            conceptos.push(concepto);
+        });
+
+
+
         const requestData = {
             api: 1,
             ID_FORMULARIO_RECURSOS_EMPLEADOS: ID_FORMULARIO_RECURSOS_EMPLEADOS,
-            MATERIALES_JSON: JSON.stringify(documentos)
+            MATERIALES_JSON: JSON.stringify(documentos),
+            CONCEPTOS_JSON: JSON.stringify(conceptos)
 
         };
 
@@ -286,7 +497,6 @@ $("#guardaRECEMPLEADOS").click(function (e) {
     
 });
 
-
 var Tablarecempleados = $("#Tablarecempleados").DataTable({
     language: { url: "https://cdn.datatables.net/plug-ins/1.10.15/i18n/Spanish.json" },
     lengthChange: true,
@@ -353,9 +563,6 @@ columnDefs: [
 
 });
 
-
-
-
 $(document).ready(function() {
     $('#Tablarecempleados tbody').on('click', 'td>button.VISUALIZAR', function () {
 
@@ -368,7 +575,7 @@ $(document).ready(function() {
     ID_FORMULARIO_RECURSOS_EMPLEADOS = row.data().ID_FORMULARIO_RECURSOS_EMPLEADOS;
         
     cargarMaterialesDesdeJSON(row.data().MATERIALES_JSON);
-
+    cargarConceptosDesdeJSON(row.data().CONCEPTOS_JSON);
 
     editarDatoTabla(row.data(), 'formularioRECURSOSEMPLEADO', 'miModal_RECURSOSEMPLEADOS', 1);
     
@@ -376,16 +583,24 @@ $(document).ready(function() {
      
     if (row.data().TIPO_SOLICITUD === "1") {
         $('#PERMISO_AUSENCIA').show();
-        $('#SOLIDA_ALMACEN').hide();
+        $('#SALIDA_ALMACEN').hide();
         $('#SOLICITUD_VACACIONES').hide();
+        $('#SOLICITUD_ANTICIPO').hide();
     } else if (row.data().TIPO_SOLICITUD === "2") {
-        $('#SOLIDA_ALMACEN').show();
+        $('#SALIDA_ALMACEN').show();
         $('#PERMISO_AUSENCIA').hide();
         $('#SOLICITUD_VACACIONES').hide();
+        $('#SOLICITUD_ANTICIPO').hide();
     } else if (row.data().TIPO_SOLICITUD === "3") {
         $('#SOLICITUD_VACACIONES').show();
         $('#PERMISO_AUSENCIA').hide();
-        $('#SOLIDA_ALMACEN').hide();
+        $('#SALIDA_ALMACEN').hide();
+        $('#SOLICITUD_ANTICIPO').hide();
+    } else if (row.data().TIPO_SOLICITUD === "4") {
+        $('#SOLICITUD_ANTICIPO').show();
+        $('#SOLICITUD_VACACIONES').hide();
+        $('#PERMISO_AUSENCIA').hide();
+        $('#SALIDA_ALMACEN').hide();
     }
 
     if (row.data().CONCEPTO_PERMISO === "9") {
@@ -443,9 +658,6 @@ $(document).ready(function() {
     });
 });
 
-
-
-
 $('#Tablarecempleados tbody').on('click', 'td>button.EDITAR', function () {
     var tr = $(this).closest('tr');
     var row = Tablarecempleados.row(tr);
@@ -453,6 +665,9 @@ $('#Tablarecempleados tbody').on('click', 'td>button.EDITAR', function () {
 
 
     cargarMaterialesDesdeJSON(row.data().MATERIALES_JSON);
+
+    cargarConceptosDesdeJSON(row.data().CONCEPTOS_JSON);
+
 
     
     
@@ -498,16 +713,24 @@ $('#Tablarecempleados tbody').on('click', 'td>button.EDITAR', function () {
     
     if (row.data().TIPO_SOLICITUD === "1") {
         $('#PERMISO_AUSENCIA').show();
-        $('#SOLIDA_ALMACEN').hide();
+        $('#SALIDA_ALMACEN').hide();
         $('#SOLICITUD_VACACIONES').hide();
+        $('#SOLICITUD_ANTICIPO').hide();
     } else if (row.data().TIPO_SOLICITUD === "2") {
-        $('#SOLIDA_ALMACEN').show();
+        $('#SALIDA_ALMACEN').show();
         $('#PERMISO_AUSENCIA').hide();
         $('#SOLICITUD_VACACIONES').hide();
+        $('#SOLICITUD_ANTICIPO').hide();
     } else if (row.data().TIPO_SOLICITUD === "3") {
         $('#SOLICITUD_VACACIONES').show();
         $('#PERMISO_AUSENCIA').hide();
-        $('#SOLIDA_ALMACEN').hide();
+        $('#SALIDA_ALMACEN').hide();
+        $('#SOLICITUD_ANTICIPO').hide();
+    } else if (row.data().TIPO_SOLICITUD === "4") {
+        $('#SOLICITUD_ANTICIPO').show();
+        $('#SOLICITUD_VACACIONES').hide();
+        $('#PERMISO_AUSENCIA').hide();
+        $('#SALIDA_ALMACEN').hide();
     }
 
     if (row.data().CONCEPTO_PERMISO === "9") {
@@ -556,11 +779,6 @@ $('#Tablarecempleados tbody').on('click', 'td>button.EDITAR', function () {
     } 
 
 });
-
-
-
-
-
 
 function cargarMaterialesDesdeJSON(materialesJson) {
     const contenedorMateriales = document.querySelector('.materialesdiv');
@@ -640,6 +858,191 @@ function revisarSelects() {
     document.getElementById("FECHA_ESTIMADA").style.display = mostrar ? "block" : "none";
 }
 
+function cargarConceptosDesdeJSON(conceptosJson) {
+
+    const contenedorConceptos = document.querySelector('.conceptodiv');
+    const btnGuardar = document.getElementById("guardaRECEMPLEADOS");
+    const inputTotalGeneral = document.getElementById("TOTAL_CONCEPTO");
+
+    contenedorConceptos.innerHTML = '';
+    contadorConceptos = 1;
+
+    try {
+
+        const conceptos = JSON.parse(conceptosJson || "[]");
+
+        function convertirCentavos(valor) {
+
+            const partes = String(valor || "0").split(".");
+            const enteros = Number(partes[0]) || 0;
+            const decimales = Number((partes[1] || "").padEnd(2, "0").slice(0, 2));
+            return (enteros * 100) + decimales;
+        }
+
+        function formatoImporte(centavos) {
+
+            const enteros = Math.trunc(centavos / 100);
+            const decimales = String(centavos % 100).padStart(2, "0");
+
+            return `${enteros}.${decimales}`;
+        }
+
+        function tieneTarifaDefinida(valor) {
+
+            return (valor !== null && valor !== undefined && String(valor).trim() !== "" && Number.isFinite(Number(valor)) && Number(valor) >= 0);
+
+        }
+
+        function calcularTotalGeneral() {
+
+            let totalGeneral = 0;
+
+            contenedorConceptos.querySelectorAll('.total').forEach(input => {
+
+                totalGeneral += convertirCentavos(input.value);
+
+            });
+
+            inputTotalGeneral.value = formatoImporte(totalGeneral);
+        }
+
+        conceptos.forEach(concepto => {
+
+            const conceptoGuardado = viatico.find(item => String(item.ID_CATALOGO_VIATICO) === String(concepto.CONCEPTO));
+            const tarifaReadonly = conceptoGuardado && tieneTarifaDefinida(conceptoGuardado.TARIFA_DEFINIDA);
+            const divMaterial = document.createElement('div');
+
+            divMaterial.classList.add('row', 'concepto-item', 'mt-1');
+
+            divMaterial.innerHTML = `
+                <div class="col-1 mt-2">
+                    <label class="form-label">N°</label>
+                    <input type="text" class="form-control" name="NUMERO_CONCEPTO" value="${contadorConceptos}" readonly>
+                </div>
+                <div class="col-4 mt-2">
+                    <label class="form-label">Concepto *</label>
+                    <select class="form-control select-concepto" name="CONCEPTO" required>
+                        <option value="" disabled ${!conceptoGuardado ? "selected" : ""}>
+                            Seleccione una opción
+                        </option>
+                        ${viatico.map(item => `
+                            <option value="${escapeHtml(String(item.ID_CATALOGO_VIATICO))}"
+                                ${String(item.ID_CATALOGO_VIATICO) === String(concepto.CONCEPTO) ? "selected" : ""}>
+                                ${escapeHtml(item.NOMBRE_CONCEPTO)}
+                            </option>
+                        `).join('')}
+                    </select>
+                </div>
+                <div class="col-2 mt-2">
+                    <label class="form-label">Tarifa *</label>
+                    <input type="number" class="form-control tarifa" name="TARIFA" value="${formatoImporte(convertirCentavos(concepto.TARIFA))}" min="0" step="0.01" ${tarifaReadonly ? "readonly" : ""}
+                        required>
+                </div>
+                <div class="col-2 mt-2">
+                    <label class="form-label">Cantidad *</label>
+                    <input type="number" class="form-control cantidad" name="CANTIDAD" value="${Number(concepto.CANTIDAD) || 0}" min="1" step="1" required>
+                </div>
+                <div class="col-2 mt-2">
+                    <label class="form-label">Total</label>
+                    <input type="number" class="form-control total" name="TOTAL" value="${formatoImporte(convertirCentavos(concepto.TOTAL))}" step="0.01" readonly required>
+                </div>
+                <div class="col-1 mt-3">
+                    <br>
+                    <button type="button" class="btn btn-danger botonEliminarMaterial" title="Eliminar">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            `;
+
+            contenedorConceptos.appendChild(divMaterial);
+
+            contadorConceptos++;
+
+            const selectConcepto = divMaterial.querySelector('.select-concepto');
+            const inputTarifa = divMaterial.querySelector('.tarifa');
+            const inputCantidad = divMaterial.querySelector('.cantidad');
+            const inputTotal = divMaterial.querySelector('.total');
+
+            function calcularTotal() {
+
+                const tarifa = convertirCentavos(inputTarifa.value);
+                const cantidad = Math.trunc(Number(inputCantidad.value) || 0);
+
+                const total = tarifa * cantidad;
+
+                inputTotal.value = formatoImporte(total);
+
+                calcularTotalGeneral();
+            }
+
+            selectConcepto.addEventListener('change', function () {
+
+                const conceptoSeleccionado = viatico.find(item => String(item.ID_CATALOGO_VIATICO) === String(this.value));
+
+                inputTarifa.value = "";
+                inputTarifa.readOnly = false;
+
+                if (conceptoSeleccionado) {
+
+                    const tarifaDefinida = conceptoSeleccionado.TARIFA_DEFINIDA;
+
+                    if (tieneTarifaDefinida(tarifaDefinida)) {
+
+                        inputTarifa.value = formatoImporte(convertirCentavos(tarifaDefinida));
+                        inputTarifa.readOnly = true;
+
+                    } else {
+
+                        inputTarifa.value = "";
+                        inputTarifa.readOnly = false;
+
+                    }
+
+                }
+
+                calcularTotal();
+
+            });
+
+            inputTarifa.addEventListener('input', calcularTotal);
+            inputCantidad.addEventListener('input', calcularTotal);
+
+            const botonEliminar = divMaterial.querySelector('.botonEliminarMaterial');
+
+            botonEliminar.addEventListener('click', function () {
+
+                contenedorConceptos.removeChild(divMaterial);
+
+                actualizarNumerosOrdenConcepto();
+
+                calcularTotalGeneral();
+
+                if (contenedorConceptos.querySelectorAll('.concepto-item').length === 0) {
+
+                    btnGuardar.disabled = true;
+
+                }
+
+            });
+
+        });
+
+        actualizarNumerosOrdenConcepto();
+
+        calcularTotalGeneral();
+
+        btnGuardar.disabled = contenedorConceptos.querySelectorAll('.concepto-item').length === 0;
+
+    } catch (e) {
+
+        console.error('Error al cargar CONCEPTOS_JSON:', e);
+
+    }
+
+}
+
+
+
 document.addEventListener("DOMContentLoaded", function () {
     const radios = document.querySelectorAll('input[name="MATERIAL_RETORNA_SALIDA"]');
     const fechaDiv = document.getElementById("FECHA_ESTIMADA");
@@ -663,10 +1066,13 @@ document.addEventListener("DOMContentLoaded", function () {
     const select = document.getElementById("TIPO_SOLICITUD");
     const btnGuardar = document.getElementById("guardaRECEMPLEADOS");
 
+
     const divs = {
         "1": document.getElementById("PERMISO_AUSENCIA"),
-        "2": document.getElementById("SOLIDA_ALMACEN"),
-        "3": document.getElementById("SOLICITUD_VACACIONES")
+        "2": document.getElementById("SALIDA_ALMACEN"),
+        "3": document.getElementById("SOLICITUD_VACACIONES"),
+        "4": document.getElementById("SOLICITUD_ANTICIPO")
+
     };
 
     select.addEventListener("change", function () {
@@ -693,11 +1099,11 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         // Deshabilita o habilita botón según tipo
-        if (this.value === "2") {
-            btnGuardar.disabled = true;
-        } else {
-            btnGuardar.disabled = false;
-        }
+       if (this.value === "2" || this.value === "4") {
+                btnGuardar.disabled = true;
+            } else {
+                btnGuardar.disabled = false;
+            }
 
         // Caso 1: Permiso/Ausencia
         if (this.value === "1") {
@@ -763,6 +1169,26 @@ document.addEventListener("DOMContentLoaded", function () {
                 });
             });
         }
+
+
+
+        if (this.value === "4") {
+             
+            $.get('/obtenerDatosPermiso', function (response) {
+                if (response.cargo) {
+                    $("#CARGO_ANTICIPO").val(response.cargo);
+                }
+            }).fail(function (xhr) {
+                console.error("Error al obtener los datos de permiso:", xhr.responseText);
+                Swal.fire({
+                    icon: "error",
+                    title: "Error",
+                    text: "No fue posible obtener los datos del permiso."
+                });
+            });
+             
+
+        } 
 
     });
 

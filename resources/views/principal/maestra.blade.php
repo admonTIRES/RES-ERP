@@ -488,7 +488,6 @@
                                 </a>
                             </li>
                             @endif
-                            {{-- Para administradores --}}
                             @if(auth()->user()->hasRoles(['Superusuario','Administrador','externo']))
                             <hr class="dropdown-divider">
                             <li>
@@ -497,6 +496,30 @@
                                 </a>
                             </li>
                             @endif
+                            @if(auth()->check() && auth()->user()->hasRoles(['Superusuario', 'Administrador','Asistente de planeación y logística','externo']))
+                            <hr class="dropdown-divider">
+                            <li class="dropdown-submenu">
+                                <a class="dropdown-item dropdown-toggle" href="#">
+                                    Solicitud de anticipo
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li>
+                                        <a class="dropdown-item" href="{{ url('/solicitudanticipovobo') }}">
+                                            Vo.Bo
+                                        </a>
+                                    </li>
+                                    @if(auth()->user()->hasRoles(['Superusuario','Administrador','externo']))
+                                    <hr class="dropdown-divider">
+                                    <li>
+                                        <a class="dropdown-item" href="{{ url('/#') }}">
+                                            Aprobación
+                                        </a>
+                                    </li>
+                                    @endif
+                                </ul>
+                            </li>
+                            @endif
+
                         </ul>
                     </li>
                     @if(auth()->check() && auth()->user()->hasRoles(['Superusuario','Administrador','externo']))
@@ -645,7 +668,7 @@
     <!-- Funciones generales -->
 
     <script src="/assets/js_sitio/funciones.js?v=8"></script>
-    <script src="/assets/js_sitio/notificaciones.js?v=1.0"></script>
+    <!-- <script src="/assets/js_sitio/notificaciones.js?v=1.0"></script> -->
 
     <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
 

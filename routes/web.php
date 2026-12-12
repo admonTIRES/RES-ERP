@@ -41,8 +41,6 @@ use App\Http\Controllers\organizacion\catalogoCompotenciasGerencialesController;
 use App\Http\Controllers\organizacion\catalogomotivovacanteControlller;
 use App\Http\Controllers\organizacion\catalogoanuncioController;
 use App\Http\Controllers\organizacion\requerimientopersonalsolicitudController;
-
-
 use App\Http\Controllers\organizacion\catalogoviaticosController;
 
 
@@ -75,6 +73,10 @@ use App\Http\Controllers\contratacion\actualizaciondochistorialController;
 use App\Http\Controllers\recursosempleado\recempleadoController;
 use App\Http\Controllers\recursosempleado\pdfrecempleadoController;
 use App\Http\Controllers\recursosempleado\expedientecolabController;
+
+
+use App\Http\Controllers\recursosempleado\solicitudanticipoController;
+
 
 // CONTROLADORES DE CAPACITACION 
 use App\Http\Controllers\capacitacion\brechaController;
@@ -620,9 +622,6 @@ Route::get('/Tabladocumentosactualizadohistorial', [actualizaciondochistorialCon
 
 
 Route::get('/recempleado', [recempleadoController::class, 'index']);
-
-
-// Route::get('/recempleado', function () {return view('RH.RecEmpleados.RecEmpleados');});
 Route::get('/obtenerDatosPermiso', [recempleadoController::class, 'obtenerDatosPermiso']);
 Route::get('/obtenerDatosVacaciones', [recempleadoController::class, 'obtenerDatosVacaciones']);
 
@@ -649,6 +648,14 @@ Route::get('/Tablaexpediente', [expedientecolabController::class, 'Tablaexpedien
 Route::get('/Tabladocumentosoportexpediente', [expedientecolabController::class, 'Tabladocumentosoportexpediente']);
 Route::post('/ExpedienteSave', [expedientecolabController::class, 'store']);
 Route::get('/validarPeriodoActualizacion', [expedientecolabController::class, 'validarPeriodoActualizacion']);
+
+
+/// SOLICITUD DE ANTICIPO DE GASTO 
+
+
+Route::get('/solicitudanticipovobo', [solicitudanticipoController::class, 'index']);
+
+
 
 //==============================================  CAPACITACION  ============================================== 
 
