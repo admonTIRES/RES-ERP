@@ -20,6 +20,13 @@ ModalREC.addEventListener('hidden.bs.modal', event => {
     $('#VISTO_BUENO_JEFE').hide();
     $('#APROBACION_DIRECCION').hide();
     $('#DIV_FIRMA_ALMACENISTA').hide();
+
+
+    $('#VO_BO_ANTICIPO').hide();
+    $('#MOTIVO_RECHAZO_VOBO_ANTICIPO_DIV').hide();
+
+    
+
     
     document.querySelector('.materialesdiv').innerHTML = '';
     contadorMateriales = 1;
@@ -650,6 +657,25 @@ $(document).ready(function() {
         $('#DIV_FIRMA_ALMACENISTA').hide();
     } 
 
+        
+        
+        
+        
+    if (row.data().DAR_BUENO_ANTICIPO == 1) { 
+        $('#VO_BO_ANTICIPO').show();
+        $('#MOTIVO_RECHAZO_VOBO_ANTICIPO_DIV').hide();
+
+    } else if (row.data().DAR_BUENO_ANTICIPO == 2) {
+        $('#VO_BO_ANTICIPO').show();
+        $('#MOTIVO_RECHAZO_VOBO_ANTICIPO_DIV').show();
+
+    } else {
+        $('#VO_BO_ANTICIPO').hide();
+        $('#MOTIVO_RECHAZO_VOBO_ANTICIPO_DIV').hide();
+    }
+        
+
+
 
     });
 
@@ -778,6 +804,19 @@ $('#Tablarecempleados tbody').on('click', 'td>button.EDITAR', function () {
         $('#DIV_FIRMA_ALMACENISTA').hide();
     } 
 
+
+    if (row.data().DAR_BUENO_ANTICIPO == 1) { 
+        $('#VO_BO_ANTICIPO').show();
+        $('#MOTIVO_RECHAZO_VOBO_ANTICIPO_DIV').hide();
+
+    } else if (row.data().DAR_BUENO_ANTICIPO == 2) {
+        $('#VO_BO_ANTICIPO').show();
+        $('#MOTIVO_RECHAZO_VOBO_ANTICIPO_DIV').show();
+
+    } else {
+        $('#VO_BO_ANTICIPO').hide();
+        $('#MOTIVO_RECHAZO_VOBO_ANTICIPO_DIV').hide();
+    }
 });
 
 function cargarMaterialesDesdeJSON(materialesJson) {

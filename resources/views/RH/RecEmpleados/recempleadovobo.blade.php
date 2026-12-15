@@ -100,11 +100,6 @@
                             </div>
                         </div>
 
-
-
-
-
-
                         <div class="col-12 mt-3">
                             <div class="row">
                                 <div class="col-4">
@@ -307,6 +302,10 @@
                             </select>
                         </div>
 
+                        <div class="col-12 mt-3" id="MOTIVO_RECHAZO_JEFE_DIV" style="display: none;">
+                            <label class="form-label">Motivo del rechazo del jefe inmediato</label>
+                            <textarea class="form-control" id="MOTIVO_RECHAZO_JEFE" name="MOTIVO_RECHAZO_JEFE" rows="3" placeholder="Escriba el motivo de rechazo..."></textarea>
+                        </div>
 
                         <div class="col-12 mt-3">
                             <div class="row">
@@ -327,10 +326,6 @@
                         </div>
 
 
-                        <div class="col-12 mt-3" id="MOTIVO_RECHAZO_JEFE_DIV" style="display: none;">
-                            <label class="form-label">Motivo del rechazo del jefe inmediato</label>
-                            <textarea class="form-control" id="MOTIVO_RECHAZO_JEFE" name="MOTIVO_RECHAZO_JEFE" rows="3" placeholder="Escriba el motivo de rechazo..."></textarea>
-                        </div>
 
                     </div>
 

@@ -668,7 +668,7 @@
     <!-- Funciones generales -->
 
     <script src="/assets/js_sitio/funciones.js?v=8"></script>
-    <!-- <script src="/assets/js_sitio/notificaciones.js?v=1.0"></script> -->
+    <script src="/assets/js_sitio/notificaciones.js?v=1.0"></script>
 
     <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
 
@@ -939,6 +939,12 @@
 
     @if(request()->is('conceptosviaticos'))
     <script src="/assets/js_sitio/organizacion/catalogos/catalogoconceptosviaticos.js?v=1"></script>
+    @endif
+
+
+
+    @if(request()->is('solicitudanticipovobo'))
+    <script src="/assets/js_sitio/RecEmpleados/solicitudanticipovobo.js"></script>
     @endif
 
 

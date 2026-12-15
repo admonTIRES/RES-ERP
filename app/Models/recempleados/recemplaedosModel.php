@@ -36,28 +36,23 @@ class recemplaedosModel extends Model
         'FIRMO_USUARIO',
         'FIRMADO_POR',
         'GOCE_PERMISO',
-
         'VISTO_BUENO',
         'FECHA_VISTO_SOLICITUD',
         'MOTIVO_RECHAZO_JEFE',
         'FIRMO_JEFE',
         'JEFE_ID',
-
         'FIRMO_APROBACION',
         'ESTADO_APROBACION',
         'MOTIVO_RECHAZO',
         'QUIEN_APROBACION',
         'FECHA_APRUEBA_SOLICITUD',
         'AUTORIZO_ID',
-
         'FIRMA_ALMACEN',
         'FECHA_ALMACEN_SOLICITUD',
         'FIRMO_ALMACENISTA',
-
         'FINALIZAR_SOLICITUD_ALMACEN',
         'GUARDO_SALIDA_INVENTARIO',
         'GUARDO_RETORNO_INVENTARIO',
-
         'NOEMPLEADO_PERMISO_VACACIONES',
         'FECHA_INGRESO_VACACIONES',
         'ANIO_SERVICIO_VACACIONES',
@@ -73,17 +68,28 @@ class recemplaedosModel extends Model
         'DOCUMENTO_SOLICITUD',
         'SUBIR_DOCUMENTO',
         'CONTRATO_ID',
-
         'APLAZAR_RETORNO_ALMACEN',
         'FECHA_APLAZAMIENTO',
         'MOTIVO_APLAZAMIENTO',
 
+
+        //// SOLICITUD DE ANTICIPO
         'CARGO_ANTICIPO',
         'CANTIDAD_ANTICIPO',
         'MONEDA_ANTICIPO',
         'CONCEPTOS_JSON',
         'TOTAL_CONCEPTO',
         'FECHA_INICIO_ANTICIPO',
-        'FECHA_FIN_ANTICIPO'
+        'FECHA_FIN_ANTICIPO',
+        'DAR_BUENO_ANTICIPO',
+        'VO_BO_ANTICIPO_USUARIO',
+        'VO_BO_ANTICIPO_USUARIO_ID',
+        'FECHA_VO_BO_ANTICIPO',
+        'MOTIVO_RECHAZO_VOBO_ANTICIPO',
+        'FIRMO_VOBO_ANTICIPO'
+
+
+
+
     ];
 }

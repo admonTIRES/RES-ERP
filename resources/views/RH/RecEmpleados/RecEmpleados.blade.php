@@ -340,9 +340,6 @@
                             </div>
                         </div>
                     </div>
-
-
-
                     <input type="hidden" id="FIRMO_USUARIO" name="FIRMO_USUARIO" value="">
 
                     <div class="mt-3">
@@ -350,8 +347,9 @@
                         <input type="text" id="FIRMADO_POR" name="FIRMADO_POR" class="form-control" readonly required>
                     </div>
 
-                    <div id="VISTO_BUENO_JEFE" style="display: none;">
+                    <!-- PERMISO Y VACACIONES -->
 
+                    <div id="VISTO_BUENO_JEFE" style="display: none;">
                         <div class="col-12 mt-3 text-center">
                             <label class="form-label">Vo.Bo Jefe Inmediato</label>
                             <div id="estado-container" class="p-2 rounded">
@@ -362,16 +360,16 @@
                                 </select>
                             </div>
                         </div>
-
-
+                        <div class="col-12 mt-3" id="MOTIVO_RECHAZO_JEFE_DIV" style="display: none;">
+                            <label class="form-label">Motivo del rechazo del jefe inmediato</label>
+                            <textarea class="form-control" id="MOTIVO_RECHAZO_JEFE" name="MOTIVO_RECHAZO_JEFE" rows="3" placeholder="Escriba el motivo de rechazo..."></textarea>
+                        </div>
                         <div class="col-12 mt-3">
                             <div class="row">
                                 <div class="col-8">
                                     <label class="form-label">Visto bueno</label>
-
                                     <input type="text" class="form-control" id="VISTO_BUENO" name="VISTO_BUENO" readonly>
                                 </div>
-
                                 <div class="col-4">
                                     <label class="form-label">Fecha *</label>
                                     <div class="input-group">
@@ -381,18 +379,7 @@
                                 </div>
                             </div>
                         </div>
-
-
-                        <div class="col-12 mt-3" id="MOTIVO_RECHAZO_JEFE_DIV" style="display: none;">
-                            <label class="form-label">Motivo del rechazo del jefe inmediato</label>
-                            <textarea class="form-control" id="MOTIVO_RECHAZO_JEFE" name="MOTIVO_RECHAZO_JEFE" rows="3" placeholder="Escriba el motivo de rechazo..."></textarea>
-                        </div>
-
                     </div>
-
-
-
-
 
                     <div id="APROBACION_DIRECCION" style="display: none;">
                         <div class="col-12 mt-3">
@@ -405,14 +392,10 @@
                                 </select>
                             </div>
                         </div>
-
-
                         <div class="col-12 mt-3" id="motivo-rechazo-container" style="display: none;">
                             <label>Motivo del rechazo del que aprobo</label>
                             <textarea class="form-control" id="MOTIVO_RECHAZO" name="MOTIVO_RECHAZO" rows="3" placeholder="Escriba el motivo de rechazo..."></textarea>
                         </div>
-
-
                         <div class="col-12 mt-3">
                             <div class="row">
 
@@ -430,9 +413,39 @@
                             </div>
                         </div>
                     </div>
+                    <!-- SOLICITUD DE ANTICIPO -->
 
+                    <div id="VO_BO_ANTICIPO" style="display: none;">
+                        <div class="col-12 mt-3 text-center">
+                            <label class="form-label">Vo.Bo</label>
+                            <select class="form-control" id="DAR_BUENO_ANTICIPO" name="DAR_BUENO_ANTICIPO" required>
+                                <option value="0" selected disabled>Seleccione una opción</option>
+                                <option value="1">Aprobada</option>
+                                <option value="2">Rechazada</option>
+                            </select>
+                        </div>
+                        <div class="col-12 mt-3" id="MOTIVO_RECHAZO_VOBO_ANTICIPO_DIV" style="display: none;">
+                            <label class="form-label">Motivo del rechazo </label>
+                            <textarea class="form-control" id="MOTIVO_RECHAZO_VOBO_ANTICIPO" name="MOTIVO_RECHAZO_VOBO_ANTICIPO" rows="3" placeholder="Escriba el motivo de rechazo..."></textarea>
+                        </div>
+                        <div class="col-12 mt-3">
+                            <div class="row">
+                                <div class="col-8">
+                                    <label class="form-label">Visto bueno</label>
+                                    <input type="text" class="form-control" id="VO_BO_ANTICIPO_USUARIO" name="VO_BO_ANTICIPO_USUARIO" readonly required>
+                                </div>
+                                <div class="col-4">
+                                    <label class="form-label">Fecha Vo.Bo*</label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control mydatepicker" placeholder="aaaa-mm-dd" id="FECHA_VO_BO_ANTICIPO" name="FECHA_VO_BO_ANTICIPO" style="pointer-events:none; background-color:#e9ecef;" required>
+                                        <span class="input-group-text"><i class="bi bi-calendar-event"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
-
+                    <!-- SALIDA DE ALMACEN -->
                     <div class="col-12 mt-3" id="DIV_FIRMA_ALMACENISTA" style="display: none;">
                         <div class="row">
 
@@ -448,14 +461,8 @@
                                 </div>
                             </div>
                         </div>
-
-
                         <input type="hidden" id="FIRMO_ALMACENISTA" name="FIRMO_ALMACENISTA" value="">
-
-
-
                     </div>
-
                 </div>
 
 
