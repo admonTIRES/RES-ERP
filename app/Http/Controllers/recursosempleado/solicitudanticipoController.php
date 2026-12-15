@@ -33,6 +33,14 @@ class solicitudanticipoController extends Controller
 
 
 
+    public function index2()
+    {
+        $moneda = monedaModel::where('ACTIVO', 1)->get();
+        $viatico = catalogoviaticosModel::where('ACTIVO', 1)->get();
+        return view('RH.RecEmpleados.solicitudanticipoaprobacion', compact('moneda', 'viatico'));
+    }
+
+
 
     public function Tablasolicitudanticipovobo()
     {
@@ -79,9 +87,9 @@ class solicitudanticipoController extends Controller
                         $value->ESTADO_REVISION = '<span class="badge bg-secondary">Sin estado</span>';
                     }
 
-                    if ($value->ESTADO_APROBACION == 'Aprobada') {
+                    if ($value->ESTADO_APROBACION_ANTICIPO == 'Aprobada') {
                         $value->ESTATUS = '<span class="badge bg-success">Aprobado</span>';
-                    } elseif ($value->ESTADO_APROBACION == 'Rechazada') {
+                    } elseif ($value->ESTADO_APROBACION_ANTICIPO == 'Rechazada') {
                         $value->ESTATUS = '<span class="badge bg-danger">Rechazado</span>';
                     } else {
                         $value->ESTATUS = '<span class="badge bg-secondary">Sin estatus</span>';
@@ -102,6 +110,80 @@ class solicitudanticipoController extends Controller
         }
     }
 
+
+
+
+    public function Tablasolicitudanticipoaprobacion()
+    {
+        try {
+            $tabla = recemplaedosModel::where('DAR_BUENO_ANTICIPO', 1)
+                ->whereIn('TIPO_SOLICITUD', [4])
+                ->where(function ($query) {
+                    $query->whereNull('ESTADO_APROBACION_ANTICIPO')
+                        ->orWhere('ESTADO_APROBACION_ANTICIPO', '');
+                })
+                ->orderBy('FECHA_SALIDA', 'asc')
+                ->get();
+
+            foreach ($tabla as $value) {
+
+
+                $value->BTN_ELIMINAR = '<label class="switch"><input type="checkbox" class="ELIMINAR" data-id="' . $value->ID_FORMULARIO_RECURSOS_EMPLEADOS . '" checked><span class="slider round"></span></label>';
+                $value->BTN_EDITAR = '<button type="button" class="btn btn-warning btn-custom rounded-pill EDITAR"><i class="bi bi-pencil-square"></i></button>';
+                $value->BTN_VISUALIZAR = '<button type="button" class="btn btn-primary btn-custom rounded-pill VISUALIZAR"><i class="bi bi-eye"></i></button>';
+
+                if ($value->ACTIVO == 0) {
+                    $value->BTN_ELIMINAR = '<label class="switch"><input type="checkbox" disabled class="ELIMINAR" data-id="' . $value->ID_FORMULARIO_RECURSOS_EMPLEADOS . '"><span class="slider round"></span></label>';
+                } else {
+                    $value->BTN_ELIMINAR = '<label class="switch"><input type="checkbox" disabled checked class="ELIMINAR" data-id="' . $value->ID_FORMULARIO_RECURSOS_EMPLEADOS . '"><span class="slider round"></span></label>';
+                }
+
+
+                if ($value->TIPO_SOLICITUD == 1) {
+                    $value->TIPO_SOLICITUD_TEXTO = 'Aviso de ausencia y/o permiso';
+                } elseif ($value->TIPO_SOLICITUD == 2) {
+                    $value->TIPO_SOLICITUD_TEXTO = 'Salida de almacén de materiales y/o equipos';
+                } elseif ($value->TIPO_SOLICITUD == 3) {
+                    $value->TIPO_SOLICITUD_TEXTO = 'Solicitud de Vacaciones';
+                } elseif ($value->TIPO_SOLICITUD == 4) {
+                    $value->TIPO_SOLICITUD_TEXTO = 'Solicitud de anticipo de gastos de viaje';
+                } else {
+                    $value->TIPO_SOLICITUD_TEXTO = '---';
+                }
+
+
+                if ($value->DAR_BUENO_ANTICIPO == 0) {
+                    $value->ESTADO_REVISION = '<span class="badge bg-warning text-dark">Revisar</span>';
+                } elseif ($value->DAR_BUENO_ANTICIPO == 1) {
+                    $value->ESTADO_REVISION = '<span class="badge bg-success">✔</span>';
+                } elseif ($value->DAR_BUENO_ANTICIPO == 2) {
+                    $value->ESTADO_REVISION = '<span class="badge bg-danger">✖</span>';
+                } else {
+                    $value->ESTADO_REVISION = '<span class="badge bg-secondary">Sin estado</span>';
+                }
+
+                if ($value->ESTADO_APROBACION_ANTICIPO == 'Aprobada') {
+                    $value->ESTATUS = '<span class="badge bg-success">Aprobado</span>';
+                } elseif ($value->ESTADO_APROBACION_ANTICIPO == 'Rechazada') {
+                    $value->ESTATUS = '<span class="badge bg-danger">Rechazado</span>';
+                } else {
+                    $value->ESTATUS = '<span class="badge bg-secondary">Sin estatus</span>';
+                }
+            }
+
+
+
+            return response()->json([
+                'data' => $tabla,
+                'msj' => 'Información consultada correctamente'
+            ]);
+        } catch (Exception $e) {
+            return response()->json([
+                'msj' => 'Error ' . $e->getMessage(),
+                'data' => 0
+            ]);
+        }
+    }
 
 
 
@@ -172,7 +254,7 @@ class solicitudanticipoController extends Controller
                     }
                     break;
 
-                case 3:
+                case 2:
                     if ($request->ID_FORMULARIO_RECURSOS_EMPLEADOS == 0) {
                         DB::statement('ALTER TABLE formulario_recempleados AUTO_INCREMENT=1;');
 
@@ -225,10 +307,10 @@ class solicitudanticipoController extends Controller
                                         : json_encode($datos['MATERIALES_JSON'], JSON_UNESCAPED_UNICODE);
                                 }
 
-                                if (empty($mrs->AUTORIZO_ID)) {
-                                    $datos['AUTORIZO_ID'] = auth()->user()->ID_USUARIO;
+                                if (empty($mrs->APROBACION_ANTICIPO_USUARIO_ID)) {
+                                    $datos['APROBACION_ANTICIPO_USUARIO_ID'] = auth()->user()->ID_USUARIO;
                                 } else {
-                                    unset($datos['AUTORIZO_ID']);
+                                    unset($datos['APROBACION_ANTICIPO_USUARIO_ID']);
                                 }
 
                                 $mrs->update($datos);
@@ -305,7 +387,7 @@ class solicitudanticipoController extends Controller
                                         ? $datos['MATERIALES_JSON']
                                         : json_encode($datos['MATERIALES_JSON'], JSON_UNESCAPED_UNICODE);
                                 }
-                                $datos['AUTORIZO_ID'] = auth()->user()->ID_USUARIO;
+                                $datos['APROBACION_ANTICIPO_USUARIO_ID'] = auth()->user()->ID_USUARIO;
                                 $mrs->update($datos);
 
                                 return response()->json([

@@ -511,7 +511,7 @@
                                     @if(auth()->user()->hasRoles(['Superusuario','Administrador','externo']))
                                     <hr class="dropdown-divider">
                                     <li>
-                                        <a class="dropdown-item" href="{{ url('/#') }}">
+                                        <a class="dropdown-item" href="{{ url('/solicitudanticipoaprobacion') }}">
                                             Aprobación
                                         </a>
                                     </li>
@@ -824,7 +824,7 @@
     @endif
 
     @if(request()->is('recempleado'))
-    <script src="/assets/js_sitio/RecEmpleados/recursosempleado.js?v=3"></script>
+    <script src="/assets/js_sitio/RecEmpleados/recursosempleado.js?v=4"></script>
     @endif
 
     @if(request()->is('solicitudesvobo'))
@@ -941,12 +941,14 @@
     <script src="/assets/js_sitio/organizacion/catalogos/catalogoconceptosviaticos.js?v=1"></script>
     @endif
 
-
-
     @if(request()->is('solicitudanticipovobo'))
     <script src="/assets/js_sitio/RecEmpleados/solicitudanticipovobo.js"></script>
     @endif
 
+
+    @if(request()->is('solicitudanticipoaprobacion'))
+    <script src="/assets/js_sitio/RecEmpleados/solicitudanticipoaprobacion.js"></script>
+    @endif
 
     <script src="/assets/js_sitio/externo.js?v=1.0"></script>
 

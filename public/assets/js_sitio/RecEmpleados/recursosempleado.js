@@ -19,12 +19,15 @@ ModalREC.addEventListener('hidden.bs.modal', event => {
     $('#DIV_FIRMAR').show();
     $('#VISTO_BUENO_JEFE').hide();
     $('#APROBACION_DIRECCION').hide();
+    $('#motivo-rechazo-container').hide();
+
     $('#DIV_FIRMA_ALMACENISTA').hide();
 
 
     $('#VO_BO_ANTICIPO').hide();
     $('#MOTIVO_RECHAZO_VOBO_ANTICIPO_DIV').hide();
-
+    $('#APROBACION_ANTICIPO').hide();
+    $('#motivo-rechazo-anticipo').hide();
     
 
     
@@ -674,7 +677,19 @@ $(document).ready(function() {
         $('#MOTIVO_RECHAZO_VOBO_ANTICIPO_DIV').hide();
     }
         
-
+  if (row.data().ESTADO_APROBACION_ANTICIPO === "Aprobada") {
+        $('#motivo-rechazo-anticipo').hide();   
+        $('#APROBACION_ANTICIPO').show();
+    
+    } else if (row.data().ESTADO_APROBACION_ANTICIPO === "Rechazada") {
+        $('#APROBACION_ANTICIPO').show();
+        $('#motivo-rechazo-anticipo').show();
+                    
+    } else {
+    
+        $('#motivo-rechazo-anticipo').hide();   
+        $('#APROBACION_ANTICIPO').hide();
+    }
 
 
     });
@@ -816,6 +831,20 @@ $('#Tablarecempleados tbody').on('click', 'td>button.EDITAR', function () {
     } else {
         $('#VO_BO_ANTICIPO').hide();
         $('#MOTIVO_RECHAZO_VOBO_ANTICIPO_DIV').hide();
+    }
+
+    if (row.data().ESTADO_APROBACION_ANTICIPO === "Aprobada") {
+        $('#motivo-rechazo-anticipo').hide();   
+        $('#APROBACION_ANTICIPO').show();
+    
+    } else if (row.data().ESTADO_APROBACION_ANTICIPO === "Rechazada") {
+        $('#APROBACION_ANTICIPO').show();
+        $('#motivo-rechazo-anticipo').show();
+                    
+    } else {
+    
+        $('#motivo-rechazo-anticipo').hide();   
+        $('#APROBACION_ANTICIPO').hide();
     }
 });
 

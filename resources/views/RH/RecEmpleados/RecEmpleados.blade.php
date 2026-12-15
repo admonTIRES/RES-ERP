@@ -445,6 +445,39 @@
                         </div>
                     </div>
 
+                    <div id="APROBACION_ANTICIPO" style="display: none;">
+                        <div class="col-12 mt-3">
+                            <label>Estado de Aprobación</label>
+                            <select class="form-control" id="ESTADO_APROBACION_ANTICIPO" name="ESTADO_APROBACION_ANTICIPO" required>
+                                <option value="" selected disabled>Seleccione una opción</option>
+                                <option value="Aprobada">Aprobada</option>
+                                <option value="Rechazada">Rechazada</option>
+                            </select>
+                        </div>
+
+                        <div class="col-12 mt-3" id="motivo-rechazo-anticipo" style="display: none;">
+                            <label>Motivo del rechazo del que aprobo</label>
+                            <textarea class="form-control" id="MOTIVO_RECHAZO_APROBACION_ANTICIPO" name="MOTIVO_RECHAZO_APROBACION_ANTICIPO" rows="3" placeholder="Escriba el motivo de rechazo..."></textarea>
+                        </div>
+
+                        <div class="col-12 mt-3">
+                            <div class="row">
+                                <div class="col-8">
+                                    <label for="APROBACION">Quien aprueba</label>
+                                    <input type="text" class="form-control" id="APROBACION_ANTICIPO_USUARIO" name="APROBACION_ANTICIPO_USUARIO" readonly required>
+                                </div>
+                                <div class="col-4">
+                                    <label>Fecha *</label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control mydatepicker" placeholder="aaaa-mm-dd" id="FECHA_APROBACION_ANTICIPO" name="FECHA_APROBACION_ANTICIPO" style="pointer-events:none; background-color:#e9ecef;" required>
+                                        <span class="input-group-text"><i class="bi bi-calendar-event"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
                     <!-- SALIDA DE ALMACEN -->
                     <div class="col-12 mt-3" id="DIV_FIRMA_ALMACENISTA" style="display: none;">
                         <div class="row">

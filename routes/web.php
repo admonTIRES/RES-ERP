@@ -650,12 +650,16 @@ Route::post('/ExpedienteSave', [expedientecolabController::class, 'store']);
 Route::get('/validarPeriodoActualizacion', [expedientecolabController::class, 'validarPeriodoActualizacion']);
 
 
-/// SOLICITUD DE ANTICIPO DE GASTO 
+/// SOLICITUD DE ANTICIPO DE GASTO  - VOBO
 
 Route::get('/solicitudanticipovobo', [solicitudanticipoController::class, 'index']);
 Route::post('/solicituanticipoSave', [solicitudanticipoController::class, 'store']);
-
 Route::get('/Tablasolicitudanticipovobo', [solicitudanticipoController::class, 'Tablasolicitudanticipovobo']);
+
+/// SOLICITUD DE ANTICIPO DE GASTO  - APROBACION 
+
+Route::get('/solicitudanticipoaprobacion', [solicitudanticipoController::class, 'index2']);
+Route::get('/Tablasolicitudanticipoaprobacion', [solicitudanticipoController::class, 'Tablasolicitudanticipoaprobacion']);
 
 //==============================================  CAPACITACION  ============================================== 
 
