@@ -17,6 +17,7 @@ class catalogoviaticosModel extends Model
         'TARIFA_DIARIA_INTERNACIONAL',
         'TARIFA_DIARIA_DESAYUNO',
         'ANIO_HISTORIAL',
+        'CUAL_APLICA',
         'ACTIVO'
     ];
     

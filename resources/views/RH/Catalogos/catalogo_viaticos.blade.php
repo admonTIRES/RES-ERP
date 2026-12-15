@@ -65,10 +65,20 @@
                                         <label>Diaria con desayuno </label>
                                         <input type="number" class="form-control" id="TARIFA_DIARIA_DESAYUNO" name="TARIFA_DIARIA_DESAYUNO">
                                     </div>
+                                    <div class="col-12 mt-4">
+                                        <label>Seleccionar cuál tarifa aplica</label>
+                                        <select class="form-control" id="CUAL_APLICA" name="CUAL_APLICA" required>
+                                            <option value="" selected disabled>Seleccione una opción</option>
+                                            <option value="1">Diaria nacional</option>
+                                            <option value="2">Diaria internacional</option>
+                                            <option value="3">Diaria con desayuno</option>
+                                        </select>
+                                    </div>
 
                                 </div>
                             </div>
                             <div class="mt-3">
+                                <label>Seleccionar año para agregar al historial</label>
                                 <select class="form-select" id="ANIO_HISTORIAL" name="ANIO_HISTORIAL">
                                     <option value="" selected disabled>Año</option>
                                     <script>
