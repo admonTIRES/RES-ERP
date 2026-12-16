@@ -2963,9 +2963,9 @@ function hacerSoloLectura(data, modalSelector) {
         $(this).prop('disabled', true);
     });
 
-    $(modalSelector).find('button').not('.btn-close, .btn-danger, .nav-tabs button, .nav-link' ).hide();
+    $(modalSelector).find('button').not('.btn-close, .btn-danger, .nav-tabs button, .nav-link, .btn-light' ).hide();
 
-    $(modalSelector).find('.btn-close, .btn-danger, .nav-tabs button, .nav-link').prop('disabled', false);
+    $(modalSelector).find('.btn-close, .btn-danger, .nav-tabs button, .nav-link,.btn-light').prop('disabled', false);
 
 for (var key in data) {
      if (data.hasOwnProperty(key)) {

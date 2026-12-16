@@ -1,6 +1,7 @@
 //VARIABLES
 ID_FORMULARIO_RECURSOS_EMPLEADOS = 0
 
+var comprobacion_id = null; 
 
 
 
@@ -29,6 +30,7 @@ ModalREC.addEventListener('hidden.bs.modal', event => {
     $('#APROBACION_ANTICIPO').hide();
     $('#motivo-rechazo-anticipo').hide();
     
+    $('#tab2-comprobacion').hide();
 
     
     document.querySelector('.materialesdiv').innerHTML = '';
@@ -52,20 +54,18 @@ ModalREC.addEventListener('hidden.bs.modal', event => {
     document.getElementById('FIRMO_ALMACENISTA').value = "0"; 
     document.getElementById('FIRMO_USUARIO').value = "0"; 
 
+    $("#tab1-solicitud").click();
     
+
+    comprobacion_id = 0; 
 
 });
 
 
 
-
-
-
-
 $("#NUEVO_RECUROSEMPLEADO").click(function (e) {
     e.preventDefault();
-
-       
+  
     $('#formularioRECURSOSEMPLEADO').each(function(){
         this.reset();
     });
@@ -82,13 +82,13 @@ $("#NUEVO_RECUROSEMPLEADO").click(function (e) {
 
     $("#FECHA_SALIDA").val(fechaHoy);
    
+
+    comprobacion_id = 0; 
+
 });
 
 
-
 let contadorMateriales = 1; 
-
-
 
 document.addEventListener("DOMContentLoaded", function () {
     const botonMaterial = document.getElementById('botonmaterial');
@@ -169,11 +169,7 @@ document.addEventListener("DOMContentLoaded", function () {
     
 /// CONCEPTOS
 
-
-
-let contadorConceptos = 1; 
-
-
+let contadorConceptos = 1;
 
 document.addEventListener("DOMContentLoaded", function () {
 
@@ -190,10 +186,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const partes = String(valor || "0").split(".");
         const enteros = Number(partes[0]) || 0;
-        const decimales = Number(
-            (partes[1] || "").padEnd(2, "0").slice(0, 2)
-        );
-
+        const decimales = Number((partes[1] || "").padEnd(2, "0").slice(0, 2));
         return (enteros * 100) + decimales;
     }
 
@@ -216,6 +209,21 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
         inputTotalGeneral.value = formatoImporte(totalGeneral);
+    }
+
+    function obtenerTarifaConcepto(conceptoSeleccionado) {
+
+        if (!conceptoSeleccionado) {
+            return null;
+        }
+
+        switch (String(conceptoSeleccionado.CUAL_APLICA)) {
+
+            case "1":  return conceptoSeleccionado.TARIFA_DIARIA_NACIONAL;
+            case "2": return conceptoSeleccionado.TARIFA_DIARIA_INTERNACIONAL;
+            case "3": return conceptoSeleccionado.TARIFA_DIARIA_DESAYUNO;
+            default: return null;
+        }
     }
 
     function agregarMaterial() {
@@ -274,10 +282,8 @@ document.addEventListener("DOMContentLoaded", function () {
         viatico.forEach(item => {
 
             const option = document.createElement('option');
-
             option.value = item.ID_CATALOGO_VIATICO;
             option.textContent = item.NOMBRE_CONCEPTO;
-
             selectConcepto.appendChild(option);
 
         });
@@ -286,26 +292,21 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const tarifa = convertirCentavos(inputTarifa.value);
             const cantidad = Math.trunc(Number(inputCantidad.value) || 0);
-
             const total = tarifa * cantidad;
-
             inputTotal.value = formatoImporte(total);
-
             calcularTotalGeneral();
         }
 
         selectConcepto.addEventListener('change', function () {
 
-            const conceptoSeleccionado = viatico.find(item =>
-                String(item.ID_CATALOGO_VIATICO) === String(this.value)
-            );
+            const conceptoSeleccionado = viatico.find(item => String(item.ID_CATALOGO_VIATICO) === String(this.value));
 
             inputTarifa.value = "";
             inputTarifa.readOnly = false;
 
             if (conceptoSeleccionado) {
 
-                const tarifaDefinida = conceptoSeleccionado.TARIFA_DEFINIDA;
+                const tarifaDefinida = obtenerTarifaConcepto(conceptoSeleccionado);
 
                 if (tarifaDefinida !== null && tarifaDefinida !== undefined && String(tarifaDefinida).trim() !== "")
                 {
@@ -314,7 +315,6 @@ document.addEventListener("DOMContentLoaded", function () {
                     {
 
                         inputTarifa.value = formatoImporte(convertirCentavos(tarifaDefinida));
-
                         inputTarifa.readOnly = true;
 
                     } else {
@@ -328,9 +328,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     inputTarifa.value = "";
                     inputTarifa.readOnly = false;
-
                 }
-
             }
 
             calcularTotal();
@@ -339,41 +337,39 @@ document.addEventListener("DOMContentLoaded", function () {
 
         inputTarifa.addEventListener('input', calcularTotal);
         inputCantidad.addEventListener('input', calcularTotal);
-
         const botonEliminar = divMaterial.querySelector('.botonEliminarMaterial');
 
         botonEliminar.addEventListener('click', function () {
-
             contenedorConceptos.removeChild(divMaterial);
-
             actualizarNumerosOrdenConcepto();
-
             calcularTotalGeneral();
 
-            if (contenedorConceptos.querySelectorAll('.concepto-item').length === 0) {
-
+            if (contenedorConceptos.querySelectorAll('.concepto-item').length === 0)
+            {
                 btnGuardar.disabled = true;
-
             }
 
         });
 
         calcularTotalGeneral();
-
     }
 
     calcularTotalGeneral();
 
 });
 
- function actualizarNumerosOrdenConcepto() {
-        const materiales = document.querySelectorAll('.concepto-item');
-        let nuevoContadorConcepto = 1;
-        materiales.forEach(material => {
-            material.querySelector('input[name="NUMERO_CONCEPTO"]').value = nuevoContadorConcepto;
-            nuevoContadorConcepto++;
-        });
-        contadorConceptos = nuevoContadorConcepto;
+function actualizarNumerosOrdenConcepto() {
+
+    const materiales = document.querySelectorAll('.concepto-item');
+    let nuevoContadorConcepto = 1;
+
+    materiales.forEach(material => {
+
+        material.querySelector('input[name="NUMERO_CONCEPTO"]').value = nuevoContadorConcepto;
+        nuevoContadorConcepto++;
+    });
+
+    contadorConceptos = nuevoContadorConcepto;
 }
 
 
@@ -584,6 +580,10 @@ $(document).ready(function() {
 
     ID_FORMULARIO_RECURSOS_EMPLEADOS = row.data().ID_FORMULARIO_RECURSOS_EMPLEADOS;
         
+    comprobacion_id = row.data().ID_FORMULARIO_RECURSOS_EMPLEADOS;
+        
+    $("#tab1-solicitud").click();
+    
     cargarMaterialesDesdeJSON(row.data().MATERIALES_JSON);
     cargarConceptosDesdeJSON(row.data().CONCEPTOS_JSON);
 
@@ -596,16 +596,19 @@ $(document).ready(function() {
         $('#SALIDA_ALMACEN').hide();
         $('#SOLICITUD_VACACIONES').hide();
         $('#SOLICITUD_ANTICIPO').hide();
+        $("#tab2-comprobacion").hide();
     } else if (row.data().TIPO_SOLICITUD === "2") {
         $('#SALIDA_ALMACEN').show();
         $('#PERMISO_AUSENCIA').hide();
         $('#SOLICITUD_VACACIONES').hide();
         $('#SOLICITUD_ANTICIPO').hide();
+        $("#tab2-comprobacion").hide();
     } else if (row.data().TIPO_SOLICITUD === "3") {
         $('#SOLICITUD_VACACIONES').show();
         $('#PERMISO_AUSENCIA').hide();
         $('#SALIDA_ALMACEN').hide();
         $('#SOLICITUD_ANTICIPO').hide();
+        $("#tab2-comprobacion").hide();
     } else if (row.data().TIPO_SOLICITUD === "4") {
         $('#SOLICITUD_ANTICIPO').show();
         $('#SOLICITUD_VACACIONES').hide();
@@ -680,7 +683,8 @@ $(document).ready(function() {
   if (row.data().ESTADO_APROBACION_ANTICIPO === "Aprobada") {
         $('#motivo-rechazo-anticipo').hide();   
         $('#APROBACION_ANTICIPO').show();
-    
+        $("#tab2-comprobacion").show();
+
     } else if (row.data().ESTADO_APROBACION_ANTICIPO === "Rechazada") {
         $('#APROBACION_ANTICIPO').show();
         $('#motivo-rechazo-anticipo').show();
@@ -702,15 +706,14 @@ $(document).ready(function() {
 $('#Tablarecempleados tbody').on('click', 'td>button.EDITAR', function () {
     var tr = $(this).closest('tr');
     var row = Tablarecempleados.row(tr);
+
     ID_FORMULARIO_RECURSOS_EMPLEADOS = row.data().ID_FORMULARIO_RECURSOS_EMPLEADOS;
 
+    comprobacion_id = row.data().ID_FORMULARIO_RECURSOS_EMPLEADOS;
 
+    $("#tab1-solicitud").click();
     cargarMaterialesDesdeJSON(row.data().MATERIALES_JSON);
-
     cargarConceptosDesdeJSON(row.data().CONCEPTOS_JSON);
-
-
-    
     
     editarDatoTabla(row.data(), 'formularioRECURSOSEMPLEADO', 'miModal_RECURSOSEMPLEADOS', 1);
     
@@ -757,16 +760,19 @@ $('#Tablarecempleados tbody').on('click', 'td>button.EDITAR', function () {
         $('#SALIDA_ALMACEN').hide();
         $('#SOLICITUD_VACACIONES').hide();
         $('#SOLICITUD_ANTICIPO').hide();
+        $("#tab2-comprobacion").hide();
     } else if (row.data().TIPO_SOLICITUD === "2") {
         $('#SALIDA_ALMACEN').show();
         $('#PERMISO_AUSENCIA').hide();
         $('#SOLICITUD_VACACIONES').hide();
         $('#SOLICITUD_ANTICIPO').hide();
+        $("#tab2-comprobacion").hide();
     } else if (row.data().TIPO_SOLICITUD === "3") {
         $('#SOLICITUD_VACACIONES').show();
         $('#PERMISO_AUSENCIA').hide();
         $('#SALIDA_ALMACEN').hide();
         $('#SOLICITUD_ANTICIPO').hide();
+        $("#tab2-comprobacion").hide();
     } else if (row.data().TIPO_SOLICITUD === "4") {
         $('#SOLICITUD_ANTICIPO').show();
         $('#SOLICITUD_VACACIONES').hide();
@@ -789,11 +795,9 @@ $('#Tablarecempleados tbody').on('click', 'td>button.EDITAR', function () {
    if (row.data().DAR_BUENO == 1) { 
        $('#VISTO_BUENO_JEFE').show();
        $('#MOTIVO_RECHAZO_JEFE_DIV').hide();
-
     } else if (row.data().DAR_BUENO == 2) {
         $('#VISTO_BUENO_JEFE').show();
         $('#MOTIVO_RECHAZO_JEFE_DIV').show();
-
     } else {
         $('#VISTO_BUENO_JEFE').hide();
         $('#MOTIVO_RECHAZO_JEFE_DIV').hide();
@@ -802,13 +806,10 @@ $('#Tablarecempleados tbody').on('click', 'td>button.EDITAR', function () {
     if (row.data().ESTADO_APROBACION === "Aprobada") {
         $('#motivo-rechazo-container').hide();   
         $('#APROBACION_DIRECCION').show();
-    
     } else if (row.data().ESTADO_APROBACION === "Rechazada") {
         $('#APROBACION_DIRECCION').show();
-        $('#motivo-rechazo-container').show();
-                    
+        $('#motivo-rechazo-container').show();          
     } else {
-       
         $('#motivo-rechazo-container').hide();   
         $('#APROBACION_DIRECCION').hide();
     }
@@ -818,7 +819,6 @@ $('#Tablarecempleados tbody').on('click', 'td>button.EDITAR', function () {
     } else  {
         $('#DIV_FIRMA_ALMACENISTA').hide();
     } 
-
 
     if (row.data().DAR_BUENO_ANTICIPO == 1) { 
         $('#VO_BO_ANTICIPO').show();
@@ -836,13 +836,11 @@ $('#Tablarecempleados tbody').on('click', 'td>button.EDITAR', function () {
     if (row.data().ESTADO_APROBACION_ANTICIPO === "Aprobada") {
         $('#motivo-rechazo-anticipo').hide();   
         $('#APROBACION_ANTICIPO').show();
-    
+        $("#tab2-comprobacion").show();
     } else if (row.data().ESTADO_APROBACION_ANTICIPO === "Rechazada") {
         $('#APROBACION_ANTICIPO').show();
-        $('#motivo-rechazo-anticipo').show();
-                    
+        $('#motivo-rechazo-anticipo').show();   
     } else {
-    
         $('#motivo-rechazo-anticipo').hide();   
         $('#APROBACION_ANTICIPO').hide();
     }
@@ -937,28 +935,41 @@ function cargarConceptosDesdeJSON(conceptosJson) {
 
     try {
 
-        const conceptos = JSON.parse(conceptosJson || "[]");
+        const conceptos = typeof conceptosJson === "string"
+            ? JSON.parse(conceptosJson || "[]")
+            : (conceptosJson || []);
 
         function convertirCentavos(valor) {
 
             const partes = String(valor || "0").split(".");
             const enteros = Number(partes[0]) || 0;
             const decimales = Number((partes[1] || "").padEnd(2, "0").slice(0, 2));
+
             return (enteros * 100) + decimales;
         }
 
         function formatoImporte(centavos) {
-
             const enteros = Math.trunc(centavos / 100);
             const decimales = String(centavos % 100).padStart(2, "0");
-
             return `${enteros}.${decimales}`;
         }
 
+        function obtenerTarifaConcepto(conceptoSeleccionado) {
+
+            if (!conceptoSeleccionado) {
+                return null;
+            }
+
+            switch (String(conceptoSeleccionado.CUAL_APLICA)) {
+                case "1": return conceptoSeleccionado.TARIFA_DIARIA_NACIONAL;
+                case "2": return conceptoSeleccionado.TARIFA_DIARIA_INTERNACIONAL;
+                case "3": return conceptoSeleccionado.TARIFA_DIARIA_DESAYUNO;
+                default: return null;
+            }
+        }
+
         function tieneTarifaDefinida(valor) {
-
-            return (valor !== null && valor !== undefined && String(valor).trim() !== "" && Number.isFinite(Number(valor)) && Number(valor) >= 0);
-
+            return (valor !== null && valor !== undefined && String(valor).trim() !== "" && Number.isFinite(Number(valor)) &&Number(valor) >= 0);
         }
 
         function calcularTotalGeneral() {
@@ -966,9 +977,7 @@ function cargarConceptosDesdeJSON(conceptosJson) {
             let totalGeneral = 0;
 
             contenedorConceptos.querySelectorAll('.total').forEach(input => {
-
                 totalGeneral += convertirCentavos(input.value);
-
             });
 
             inputTotalGeneral.value = formatoImporte(totalGeneral);
@@ -977,9 +986,9 @@ function cargarConceptosDesdeJSON(conceptosJson) {
         conceptos.forEach(concepto => {
 
             const conceptoGuardado = viatico.find(item => String(item.ID_CATALOGO_VIATICO) === String(concepto.CONCEPTO));
-            const tarifaReadonly = conceptoGuardado && tieneTarifaDefinida(conceptoGuardado.TARIFA_DEFINIDA);
+            const tarifaCatalogo = obtenerTarifaConcepto(conceptoGuardado);
+            const tarifaReadonly = tieneTarifaDefinida(tarifaCatalogo);
             const divMaterial = document.createElement('div');
-
             divMaterial.classList.add('row', 'concepto-item', 'mt-1');
 
             divMaterial.innerHTML = `
@@ -989,7 +998,7 @@ function cargarConceptosDesdeJSON(conceptosJson) {
                 </div>
                 <div class="col-4 mt-2">
                     <label class="form-label">Concepto *</label>
-                    <select class="form-control select-concepto" name="CONCEPTO" required>
+                    <select class="form-control select-concepto"  name="CONCEPTO" required>
                         <option value="" disabled ${!conceptoGuardado ? "selected" : ""}>
                             Seleccione una opción
                         </option>
@@ -1003,20 +1012,20 @@ function cargarConceptosDesdeJSON(conceptosJson) {
                 </div>
                 <div class="col-2 mt-2">
                     <label class="form-label">Tarifa *</label>
-                    <input type="number" class="form-control tarifa" name="TARIFA" value="${formatoImporte(convertirCentavos(concepto.TARIFA))}" min="0" step="0.01" ${tarifaReadonly ? "readonly" : ""}
-                        required>
+                    <input type="number" class="form-control tarifa" name="TARIFA" value="${formatoImporte(convertirCentavos(concepto.TARIFA))}" min="0" step="0.01" ${tarifaReadonly ? "readonly" : ""} required>
                 </div>
                 <div class="col-2 mt-2">
                     <label class="form-label">Cantidad *</label>
-                    <input type="number" class="form-control cantidad" name="CANTIDAD" value="${Number(concepto.CANTIDAD) || 0}" min="1" step="1" required>
+                    <input type="number" class="form-control cantidad" name="CANTIDAD" value="${Number(concepto.CANTIDAD) || 0}" 
+                        min="1"  step="1" required>
                 </div>
                 <div class="col-2 mt-2">
                     <label class="form-label">Total</label>
-                    <input type="number" class="form-control total" name="TOTAL" value="${formatoImporte(convertirCentavos(concepto.TOTAL))}" step="0.01" readonly required>
+                    <input type="number" class="form-control total"  name="TOTAL"  value="${formatoImporte(convertirCentavos(concepto.TOTAL))}"  step="0.01"  readonly  required>
                 </div>
                 <div class="col-1 mt-3">
                     <br>
-                    <button type="button" class="btn btn-danger botonEliminarMaterial" title="Eliminar">
+                    <button type="button"  class="btn btn-danger botonEliminarMaterial"  title="Eliminar">
                         <i class="bi bi-trash"></i>
                     </button>
                 </div>
@@ -1032,30 +1041,26 @@ function cargarConceptosDesdeJSON(conceptosJson) {
             const inputTotal = divMaterial.querySelector('.total');
 
             function calcularTotal() {
-
                 const tarifa = convertirCentavos(inputTarifa.value);
                 const cantidad = Math.trunc(Number(inputCantidad.value) || 0);
-
                 const total = tarifa * cantidad;
-
                 inputTotal.value = formatoImporte(total);
-
                 calcularTotalGeneral();
             }
 
+
             selectConcepto.addEventListener('change', function () {
 
-                const conceptoSeleccionado = viatico.find(item => String(item.ID_CATALOGO_VIATICO) === String(this.value));
+                const conceptoSeleccionado = viatico.find(item =>String(item.ID_CATALOGO_VIATICO) === String(this.value));
 
                 inputTarifa.value = "";
                 inputTarifa.readOnly = false;
 
                 if (conceptoSeleccionado) {
 
-                    const tarifaDefinida = conceptoSeleccionado.TARIFA_DEFINIDA;
+                    const tarifaDefinida = obtenerTarifaConcepto(conceptoSeleccionado);
 
                     if (tieneTarifaDefinida(tarifaDefinida)) {
-
                         inputTarifa.value = formatoImporte(convertirCentavos(tarifaDefinida));
                         inputTarifa.readOnly = true;
 
@@ -1065,7 +1070,6 @@ function cargarConceptosDesdeJSON(conceptosJson) {
                         inputTarifa.readOnly = false;
 
                     }
-
                 }
 
                 calcularTotal();
@@ -1074,18 +1078,14 @@ function cargarConceptosDesdeJSON(conceptosJson) {
 
             inputTarifa.addEventListener('input', calcularTotal);
             inputCantidad.addEventListener('input', calcularTotal);
-
             const botonEliminar = divMaterial.querySelector('.botonEliminarMaterial');
 
             botonEliminar.addEventListener('click', function () {
-
                 contenedorConceptos.removeChild(divMaterial);
-
                 actualizarNumerosOrdenConcepto();
-
                 calcularTotalGeneral();
-
-                if (contenedorConceptos.querySelectorAll('.concepto-item').length === 0) {
+                if (contenedorConceptos.querySelectorAll('.concepto-item').length === 0)
+                {
 
                     btnGuardar.disabled = true;
 
@@ -1093,23 +1093,18 @@ function cargarConceptosDesdeJSON(conceptosJson) {
 
             });
 
+            calcularTotal();
+
         });
 
         actualizarNumerosOrdenConcepto();
-
         calcularTotalGeneral();
-
         btnGuardar.disabled = contenedorConceptos.querySelectorAll('.concepto-item').length === 0;
 
     } catch (e) {
-
         console.error('Error al cargar CONCEPTOS_JSON:', e);
-
     }
-
 }
-
-
 
 document.addEventListener("DOMContentLoaded", function () {
     const radios = document.querySelectorAll('input[name="MATERIAL_RETORNA_SALIDA"]');
@@ -1398,12 +1393,6 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 });
 
-
-
-
-
-
-
 document.addEventListener("DOMContentLoaded", function () {
     const inputDisfrutar = document.getElementById("DIAS_DISFRUTAR_VACACIONES");
     const inputCorresponden = document.getElementById("DIAS_CORRESPONDEN_VACACIONES");
@@ -1506,10 +1495,40 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 });
 
+document.addEventListener('DOMContentLoaded', function () {
+  const guardarBtn = document.getElementById('guardaRECEMPLEADOS');
+  const tabs = document.querySelectorAll('#tabsSolicitud button[data-bs-toggle="tab"]');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('shown.bs.tab', function (event) {
+      const target = event.target.getAttribute('data-bs-target');
+      if (target === '#contenido-solicitud') {
+        guardarBtn.style.display = 'inline-block';
+      } else {
+        guardarBtn.style.display = 'none';
+      }
+    });
+  });
+
+  const activeTab = document.querySelector('#tabsSolicitud button.active');
+  if (activeTab && activeTab.getAttribute('data-bs-target') !== '#contenido-solicitud') {
+    guardarBtn.style.display = 'none';
+  }
+});
 
 
 
 
+//// COMPROBACION
+
+
+$('#NUEVA_COMPROBACION').on('click', function() {
+
+    $('#formulariocomprobacion')[0].reset(); 
+    $('#modalcomprobacion').modal('show');
+
+
+});
 
 
 

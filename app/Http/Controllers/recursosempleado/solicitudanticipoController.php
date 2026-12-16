@@ -31,16 +31,12 @@ class solicitudanticipoController extends Controller
         return view('RH.RecEmpleados.solicitudanticipovobo', compact('moneda', 'viatico'));
     }
 
-
-
     public function index2()
     {
         $moneda = monedaModel::where('ACTIVO', 1)->get();
         $viatico = catalogoviaticosModel::where('ACTIVO', 1)->get();
         return view('RH.RecEmpleados.solicitudanticipoaprobacion', compact('moneda', 'viatico'));
     }
-
-
 
     public function Tablasolicitudanticipovobo()
     {
@@ -52,7 +48,6 @@ class solicitudanticipoController extends Controller
 
                 foreach ($tabla as $value) {
 
-              
                     $value->BTN_ELIMINAR = '<label class="switch"><input type="checkbox" class="ELIMINAR" data-id="' . $value->ID_FORMULARIO_RECURSOS_EMPLEADOS . '" checked><span class="slider round"></span></label>';
                     $value->BTN_EDITAR = '<button type="button" class="btn btn-warning btn-custom rounded-pill EDITAR"><i class="bi bi-pencil-square"></i></button>';
                     $value->BTN_VISUALIZAR = '<button type="button" class="btn btn-primary btn-custom rounded-pill VISUALIZAR"><i class="bi bi-eye"></i></button>';
@@ -62,7 +57,6 @@ class solicitudanticipoController extends Controller
                     } else {
                         $value->BTN_ELIMINAR = '<label class="switch"><input type="checkbox" disabled checked class="ELIMINAR" data-id="' . $value->ID_FORMULARIO_RECURSOS_EMPLEADOS . '"><span class="slider round"></span></label>';
                     }
-
 
                     if ($value->TIPO_SOLICITUD == 1) {
                         $value->TIPO_SOLICITUD_TEXTO = 'Aviso de ausencia y/o permiso';
@@ -76,8 +70,7 @@ class solicitudanticipoController extends Controller
                         $value->TIPO_SOLICITUD_TEXTO = '---';
                     }
 
-
-                if ($value->DAR_BUENO_ANTICIPO == 0) {
+                    if ($value->DAR_BUENO_ANTICIPO == 0) {
                         $value->ESTADO_REVISION = '<span class="badge bg-warning text-dark">Revisar</span>';
                     } elseif ($value->DAR_BUENO_ANTICIPO == 1) {
                         $value->ESTADO_REVISION = '<span class="badge bg-success">✔</span>';
@@ -96,8 +89,6 @@ class solicitudanticipoController extends Controller
                     }
                 }
 
-            
-
             return response()->json([
                 'data' => $tabla,
                 'msj' => 'Información consultada correctamente'
@@ -109,9 +100,6 @@ class solicitudanticipoController extends Controller
             ]);
         }
     }
-
-
-
 
     public function Tablasolicitudanticipoaprobacion()
     {
@@ -126,8 +114,6 @@ class solicitudanticipoController extends Controller
                 ->get();
 
             foreach ($tabla as $value) {
-
-
                 $value->BTN_ELIMINAR = '<label class="switch"><input type="checkbox" class="ELIMINAR" data-id="' . $value->ID_FORMULARIO_RECURSOS_EMPLEADOS . '" checked><span class="slider round"></span></label>';
                 $value->BTN_EDITAR = '<button type="button" class="btn btn-warning btn-custom rounded-pill EDITAR"><i class="bi bi-pencil-square"></i></button>';
                 $value->BTN_VISUALIZAR = '<button type="button" class="btn btn-primary btn-custom rounded-pill VISUALIZAR"><i class="bi bi-eye"></i></button>';
@@ -137,7 +123,6 @@ class solicitudanticipoController extends Controller
                 } else {
                     $value->BTN_ELIMINAR = '<label class="switch"><input type="checkbox" disabled checked class="ELIMINAR" data-id="' . $value->ID_FORMULARIO_RECURSOS_EMPLEADOS . '"><span class="slider round"></span></label>';
                 }
-
 
                 if ($value->TIPO_SOLICITUD == 1) {
                     $value->TIPO_SOLICITUD_TEXTO = 'Aviso de ausencia y/o permiso';
@@ -150,7 +135,6 @@ class solicitudanticipoController extends Controller
                 } else {
                     $value->TIPO_SOLICITUD_TEXTO = '---';
                 }
-
 
                 if ($value->DAR_BUENO_ANTICIPO == 0) {
                     $value->ESTADO_REVISION = '<span class="badge bg-warning text-dark">Revisar</span>';
@@ -171,8 +155,6 @@ class solicitudanticipoController extends Controller
                 }
             }
 
-
-
             return response()->json([
                 'data' => $tabla,
                 'msj' => 'Información consultada correctamente'
@@ -184,12 +166,6 @@ class solicitudanticipoController extends Controller
             ]);
         }
     }
-
-
-
-
-
-
 
 
 
