@@ -5,69 +5,12 @@ let tipoProveedor = null;
 
 
 
-// $("#NUEVA_FACTURA").click(function (e) {
-//     e.preventDefault();
-
-
-//     $.get('/limpiarValidacionFactura');
-    
-
-//     $.get('/validarPuedeSubirFactura', function (res) {
-
-//         if (!res.puede) {
-//             Swal.fire({
-//                 icon: 'warning',
-//                 title: 'No puedes subir factura',
-//                 text: res.mensaje
-//             });
-//             return;
-//         }
-
-       
-//         $('#formularioFACTURA')[0].reset();
-//         $('#TIPO_FACTURA').val('');
-//         $('#contenedorOC').addClass('d-none');
-//         $('#datosFactura').addClass('d-none');
-//         $('#camposFactura').addClass('d-none');
-//         $('#soporteFacturaTexto').addClass('d-none');
-//         $('#camposFacturaExtranjero').addClass('d-none');
-//         $('#FACTURA_PDF').val('');
-//         $('#FACTURA_XML').val('');
-//         $('#btnGuardarFactura').hide().prop('disabled', true);
-        
-//         $('#contenedorCONTRATO').addClass('d-none');
-//         $('#soporteFacturaTextoContrato').addClass('d-none');
-
-
-//         $("#miModal_factura").modal("show");
-//     });
-// });
-
-
-
 $("#NUEVA_FACTURA").click(function (e) {
     e.preventDefault();
 
-    // Validar fecha permitida para cargar facturas
-    const fechaActual = new Date();
-    const fechaPermitida = new Date(2027, 0, 5, 0, 0, 0);
-
-    if (fechaActual < fechaPermitida) {
-
-        Swal.fire({
-            icon: 'warning',
-            title: 'Carga de facturas no disponible',
-            html: 'Por el momento no se permite la carga de facturas.<br><br>' +
-                  'La recepción de facturas se reanudará a partir del ' +
-                  '<b>5 de enero de 2027.</b>',
-            confirmButtonText: 'Aceptar',
-            allowOutsideClick: false
-        });
-
-        return;
-    }
 
     $.get('/limpiarValidacionFactura');
+    
 
     $.get('/validarPuedeSubirFactura', function (res) {
 
@@ -80,6 +23,7 @@ $("#NUEVA_FACTURA").click(function (e) {
             return;
         }
 
+       
         $('#formularioFACTURA')[0].reset();
         $('#TIPO_FACTURA').val('');
         $('#contenedorOC').addClass('d-none');
@@ -90,13 +34,69 @@ $("#NUEVA_FACTURA").click(function (e) {
         $('#FACTURA_PDF').val('');
         $('#FACTURA_XML').val('');
         $('#btnGuardarFactura').hide().prop('disabled', true);
-
+        
         $('#contenedorCONTRATO').addClass('d-none');
         $('#soporteFacturaTextoContrato').addClass('d-none');
+
 
         $("#miModal_factura").modal("show");
     });
 });
+
+
+
+// $("#NUEVA_FACTURA").click(function (e) {
+//     e.preventDefault();
+
+//     // Validar fecha permitida para cargar facturas
+//     const fechaActual = new Date();
+//     const fechaPermitida = new Date(2027, 0, 5, 0, 0, 0);
+
+//     if (fechaActual < fechaPermitida) {
+
+//         Swal.fire({
+//             icon: 'warning',
+//             title: 'Carga de facturas no disponible',
+//             html: 'Por el momento no se permite la carga de facturas.<br><br>' +
+//                   'La recepción de facturas se reanudará a partir del ' +
+//                   '<b>5 de enero de 2027.</b>',
+//             confirmButtonText: 'Aceptar',
+//             allowOutsideClick: false
+//         });
+
+//         return;
+//     }
+
+//     $.get('/limpiarValidacionFactura');
+
+//     $.get('/validarPuedeSubirFactura', function (res) {
+
+//         if (!res.puede) {
+//             Swal.fire({
+//                 icon: 'warning',
+//                 title: 'No puedes subir factura',
+//                 text: res.mensaje
+//             });
+//             return;
+//         }
+
+//         $('#formularioFACTURA')[0].reset();
+//         $('#TIPO_FACTURA').val('');
+//         $('#contenedorOC').addClass('d-none');
+//         $('#datosFactura').addClass('d-none');
+//         $('#camposFactura').addClass('d-none');
+//         $('#soporteFacturaTexto').addClass('d-none');
+//         $('#camposFacturaExtranjero').addClass('d-none');
+//         $('#FACTURA_PDF').val('');
+//         $('#FACTURA_XML').val('');
+//         $('#btnGuardarFactura').hide().prop('disabled', true);
+
+//         $('#contenedorCONTRATO').addClass('d-none');
+//         $('#soporteFacturaTextoContrato').addClass('d-none');
+
+//         $("#miModal_factura").modal("show");
+//     });
+// });
 
 
 
