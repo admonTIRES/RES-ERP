@@ -19,6 +19,9 @@ class documentosoporteModel extends Model
         'FECHAI_DOCUMENTOSOPORTE',
         'FECHAF_DOCUMENTOSOPORTE',
         'DOCUMENTO_SOPORTE',
-        'ACTIVO'
+        'ACTIVO',
+        'TIPO_BANCO',
+        'NUMERO_CUENTA',
+        'CLABE_INTERBANCARIA'
     ];
 }

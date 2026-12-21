@@ -1863,15 +1863,14 @@ Modaldocumentosoporte.addEventListener('hidden.bs.modal', event => {
     $('#TIPO_DOCUMENTO').prop('disabled', false); 
     $('#NOMBRE_DOCUMENTO').prop('readonly', false); 
 
-
     document.getElementById('quitar_documento').style.display = 'none';
-
     document.getElementById('DOCUMENTO_ERROR').style.display = 'none';
-
     document.getElementById('FECHAS_SOPORTEDOCUMENTOS').style.display = 'none';
 
 
+    document.getElementById('DATOS_BANCARIOS').style.display = 'none';
 
+    
 
 })
 
@@ -1894,6 +1893,21 @@ document.addEventListener('DOMContentLoaded', function () {
 
 });
 
+
+document.addEventListener("DOMContentLoaded", function () {
+    const selectEstado = document.getElementById("TIPO_DOCUMENTO");
+    const motivoDiv = document.getElementById("DATOS_BANCARIOS");
+    if (selectEstado && motivoDiv) {
+        selectEstado.addEventListener("change", function () {
+            if (this.value === "11") {
+                motivoDiv.style.display = "block";
+            } else {
+                motivoDiv.style.display = "none";
+            }
+        });
+    }
+});
+
 $('#Tabladocumentosoporte').on('click', 'td>button.EDITAR', function () {
     var tr = $(this).closest('tr');
     var row = Tabladocumentosoporte.row(tr);
@@ -1907,7 +1921,6 @@ $('#Tabladocumentosoporte').on('click', 'td>button.EDITAR', function () {
     $('#TIPO_DOCUMENTO').prop('disabled', true); 
     $('#NOMBRE_DOCUMENTO').prop('readonly', true); 
 
-  
     if (row.data().PROCEDE_FECHA_DOC === "1") {
         $('#FECHAS_SOPORTEDOCUMENTOS').show();
     } else {
@@ -1915,6 +1928,11 @@ $('#Tabladocumentosoporte').on('click', 'td>button.EDITAR', function () {
     }
 
 
+     if (row.data().TIPO_DOCUMENTO === "11") {
+        $('#DATOS_BANCARIOS').show();
+    } else {
+        $('#DATOS_BANCARIOS').hide();
+    }
 });
 
 

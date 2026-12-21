@@ -962,6 +962,23 @@
                         <label>Nombre del archivo </label>
                         <input type="text" class="form-control" id="NOMBRE_DOCUMENTO" name="NOMBRE_DOCUMENTO" readonly required>
                     </div>
+                    <div class="col-12" id="DATOS_BANCARIOS" style="display: none;">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Nombre del banco *</label>
+                                <input type="text" class="form-control" name="TIPO_BANCO" id="TIPO_BANCO" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">No. de cuenta *</label>
+                                <input type="text" class="form-control" name="NUMERO_CUENTA" id="NUMERO_CUENTA" required>
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label">CLABE interbancaria *</label>
+                                <input type="text" class="form-control" name="CLABE_INTERBANCARIA" id="CLABE_INTERBANCARIA" pattern="\d{18}" maxlength="18" placeholder="Ingrese 18 dígitos">
+                            </div>
+                        </div>
+                    </div>
+
 
                     <div class="col-12 mt-4" id="REQUIERE_FECHA" style="display: block;">
                         <div class="row">
