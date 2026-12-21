@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 
+use Illuminate\Support\Facades\Log;
 
 use App\Models\proveedor\altacontactos;
 use App\Models\proveedor\catalogofuncionesproveedorModel;
@@ -25,7 +26,6 @@ use App\Models\proveedor\contratoproveedorModel;
 use App\Models\proveedor\facturacionModel;
 
 use App\Models\proveedor\adendacontratoproveedorModel;
-
 
 
 use DB;
@@ -524,6 +524,121 @@ class listaproveedorController extends Controller
                 });
 
                 return response()->json(['status' => 'success', 'message' => 'Correo enviado correctamente.']);
+    }
+
+    public function enviarCorreoCierreTemporal()
+    {
+        try {
+
+            $archivo = public_path('assets/RES-CE26-221 CIERRE ERP.pdf');
+
+            if (!is_file($archivo) || !is_readable($archivo)) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'No se encontró el documento o no se puede leer: ' . $archivo
+                ], 404);
+            }
+
+            $proveedores = altaproveedorModel::where('ACTIVO', 1)
+                ->where('VERIFICACION_SOLICITADA', 1)
+                ->whereNotNull('CORREO_DIRECTORIO')
+                ->where('CORREO_DIRECTORIO', '<>', '')
+                ->get();
+
+            if ($proveedores->isEmpty()) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'No se encontraron proveedores que cumplan con las condiciones de envío.'
+                ]);
+            }
+
+            $hora = now()->format('H');
+            $saludo = $hora < 12 ? 'Buenos días' : 'Buenas tardes';
+
+            $enviados = 0;
+            $noEnviados = 0;
+            $errores = [];
+
+            foreach ($proveedores as $proveedor) {
+
+                $correo = trim($proveedor->CORREO_DIRECTORIO);
+
+                if (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
+
+                    $noEnviados++;
+
+                    $errores[] = [
+                        'proveedor' => $proveedor->RAZON_SOCIAL_ALTA,
+                        'correo' => $correo,
+                        'motivo' => 'Correo electrónico no válido.'
+                    ];
+
+                    continue;
+                }
+
+                try {
+
+                    Mail::send('emails.cierretemporalfactura', [
+                        'saludo' => $saludo,
+                        'razonSocial' => $proveedor->RAZON_SOCIAL_ALTA
+                    ], function ($message) use ($correo, $archivo) {
+
+                        $message->to($correo)
+                            ->subject('AVISO DE CIERRE TEMPORAL DEL ERP PARA RECEPCIÓN DE FACTURAS')
+                            ->attach($archivo, [
+                                'as' => 'RES-CE26-221 CIERRE ERP.pdf',
+                                'mime' => 'application/pdf'
+                            ]);
+                    });
+
+                    $enviados++;
+                } catch (\Throwable $e) {
+
+                    $noEnviados++;
+
+                    $errores[] = [
+                        'proveedor' => $proveedor->RAZON_SOCIAL_ALTA,
+                        'correo' => $correo,
+                        'motivo' => $e->getMessage(),
+                        'archivo' => $e->getFile(),
+                        'linea' => $e->getLine()
+                    ];
+
+                    \Log::error('Error al enviar aviso de cierre ERP', [
+                        'proveedor_id' => $proveedor->ID_FORMULARIO_ALTA,
+                        'correo' => $correo,
+                        'error' => $e->getMessage(),
+                        'archivo' => $e->getFile(),
+                        'linea' => $e->getLine()
+                    ]);
+                }
+            }
+
+            return response()->json([
+                'status' => $enviados == 0 ? 'error' : ($noEnviados > 0 ? 'warning' : 'success'),
+                'message' => $enviados == 0
+                    ? 'No se enviaron los correos. ' . ($errores[0]['motivo'] ?? '')
+                    : 'Proceso de envío finalizado.',
+                'total' => $proveedores->count(),
+                'enviados' => $enviados,
+                'no_enviados' => $noEnviados,
+                'errores' => $errores
+            ]);
+        } catch (\Throwable $e) {
+
+            \Log::error('Error en envío masivo de cierre ERP', [
+                'error' => $e->getMessage(),
+                'archivo' => $e->getFile(),
+                'linea' => $e->getLine()
+            ]);
+
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage(),
+                'archivo' => $e->getFile(),
+                'linea' => $e->getLine()
+            ], 500);
+        }
     }
 
 

@@ -771,7 +771,106 @@ $(document).on("click", ".CORREO", function (e) {
 
 
 
+$(document).on("click", "#btnMandarCorreo", function (e) {
 
+    e.preventDefault();
+
+    const $btn = $(this);
+
+    Swal.fire({
+        title: '¿Enviar aviso de cierre temporal?',
+        text: 'Se enviará el correo con el documento adjunto a todos los proveedores activos con verificación solicitada.',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Sí, enviar correos',
+        cancelButtonText: 'Cancelar',
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        reverseButtons: true
+
+    }).then((result) => {
+
+        if (!result.isConfirmed) {
+            return;
+        }
+
+        $btn.prop("disabled", true);
+
+        Swal.fire({
+            title: 'Enviando correos...',
+            text: 'Por favor, espere mientras se realiza el envío a los proveedores.',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            showConfirmButton: false,
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+
+        $.ajax({
+            url: '/enviarCorreoCierreTemporal',
+            type: "POST",
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr("content")
+            },
+            success: function (response) {
+
+                Swal.close();
+
+                if (response.status === "success" || response.status === "warning") {
+
+                    Swal.fire({
+                        title: "Proceso finalizado",
+                        html: `
+                            <p>Proveedores encontrados: <b>${response.total}</b></p>
+
+                            <p class="text-success">
+                                Correos enviados: <b>${response.enviados}</b>
+                            </p>
+
+                            <p class="text-danger">
+                                Correos no enviados: <b>${response.no_enviados}</b>
+                            </p>
+                        `,
+                        icon: response.status === "success" ? "success" : "warning"
+                    });
+
+                    console.log("Detalle del envío:", response);
+
+                } else {
+
+                    Swal.fire({
+                        title: "Atención",
+                        text: response.message,
+                        icon: "warning"
+                    });
+
+                    console.log("Detalle del envío:", response);
+                }
+            },
+            error: function (xhr) {
+
+                Swal.close();
+
+                let mensaje = "Ocurrió un error inesperado al enviar los correos.";
+
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    mensaje = xhr.responseJSON.message;
+                }
+
+                Swal.fire({
+                    title: "Error",
+                    text: mensaje,
+                    icon: "error"
+                });
+            },
+            complete: function () {
+
+                $btn.prop("disabled", false);
+            }
+        });
+    });
+});
 
 
 $(document).on('click','.ACTUALIZAR_DOCS',function(){
@@ -5008,3 +5107,5 @@ function toggleCamposFactura(tipo) {
         $('#camposFactura input').prop('required', false);
     }
 }
+
+

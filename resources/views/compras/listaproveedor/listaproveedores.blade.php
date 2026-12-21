@@ -239,10 +239,13 @@
 
                 <!-- Lista de contratos Tab -->
                 <div class="tab-pane fade show active" id="contratos" role="tabpanel" aria-labelledby="contratos-tab">
-                    <ol class="breadcrumb mt-5" style="display: flex; justify-content: center; align-items: center;">
+                    <ol class="breadcrumb mt-5" style="display: flex; justify-content: center; align-items: center; position: relative;">
                         <h3 style="color: #ffffff; margin: 0;">
                             <i class="bi bi-folder2-open"></i>&nbsp;&nbsp;Lista de proveedores
                         </h3>
+                        <button type="button" class="btn btn-success" id="btnMandarCorreo" style="position: absolute; right: 15px;">
+                            <i class="bi bi-envelope"></i>&nbsp; Mandar correo
+                        </button>
                     </ol>
 
                     <div class="d-flex justify-content-center align-items-center mb-4">

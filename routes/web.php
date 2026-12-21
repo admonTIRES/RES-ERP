@@ -73,9 +73,12 @@ use App\Http\Controllers\contratacion\actualizaciondochistorialController;
 use App\Http\Controllers\recursosempleado\recempleadoController;
 use App\Http\Controllers\recursosempleado\pdfrecempleadoController;
 use App\Http\Controllers\recursosempleado\expedientecolabController;
-
-
 use App\Http\Controllers\recursosempleado\solicitudanticipoController;
+use App\Http\Controllers\recursosempleado\depositoviaticosController;
+use App\Http\Controllers\recursosempleado\comprobaciongastosController;
+
+
+
 
 
 // CONTROLADORES DE CAPACITACION 
@@ -661,6 +664,26 @@ Route::get('/Tablasolicitudanticipovobo', [solicitudanticipoController::class, '
 Route::get('/solicitudanticipoaprobacion', [solicitudanticipoController::class, 'index2']);
 Route::get('/Tablasolicitudanticipoaprobacion', [solicitudanticipoController::class, 'Tablasolicitudanticipoaprobacion']);
 
+/// DEPOSITO DE VIATICOS 
+Route::get('/depositoviaticos', function () {return view('RH.RecEmpleados.relacionpagoempleados');});
+Route::get('/getPersonalRelacionPagos',[depositoviaticosController::class, 'getPersonalRelacionPagos']);
+Route::post('/depositoviaticosSave', [depositoviaticosController::class, 'store']);
+Route::get('/Tablarelaciondepositoviaticos', [depositoviaticosController::class, 'Tablarelaciondepositoviaticos']);
+Route::get('/depositoviaticosDelete', [depositoviaticosController::class, 'store']);
+Route::get('/descargarPDFRelacionDeposito/{id}',[depositoviaticosController::class, 'descargarPDFRelacionDeposito']);
+
+
+//// COMPROBACION DE GASTOS
+
+
+Route::post('/ComprobacionSave', [comprobaciongastosController::class, 'store']);
+Route::get('/Tablacomprobacion', [comprobaciongastosController::class, 'Tablacomprobacion']);
+
+
+
+Route::get('/mostrarxmlcomprobacion/{id}', [comprobaciongastosController::class, 'mostrarxmlcomprobacion']);
+Route::get('/mostrarpdfcomprobacion/{id}', [comprobaciongastosController::class, 'mostrarpdfcomprobacion']);
+
 //==============================================  CAPACITACION  ============================================== 
 
 
@@ -943,6 +966,7 @@ Route::post('/actualizarVerificacionSolicitada', [listaproveedorController::clas
 Route::post('/verificarEstadoVerificacion', [listaproveedorController::class, 'verificarEstadoVerificacion']);
 Route::post('/verificarestadobloqueoproveedor', [listaproveedorController::class, 'verificarestadobloqueoproveedor']);
 Route::get('/AltaDelete', [listaproveedorController::class, 'store']);
+Route::post('/enviarCorreoCierreTemporal', [listaproveedorController::class, 'enviarCorreoCierreTemporal']);
 
 ///// INACTIVO 
 

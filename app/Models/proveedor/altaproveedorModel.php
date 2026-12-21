@@ -51,11 +51,12 @@ class altaproveedorModel extends Model
         'BENEFICIOS_PERSONA',
         'NOMBRE_PERSONA',
         'TIPO_PERSONA_OPCION',
-        'VERIFICACION_SOLCITADA',
+        'VERIFICACION_SOLICITADA',
         'TIENE_ASIGNACION',
         'DOCUMENTOS_JSON',
         'PROVEEDOR_CRITICO',
-        'PROVEEDOR_CONTRATO'
+        'PROVEEDOR_CONTRATO',
+        'ACTIVO'
 
     ];
     
