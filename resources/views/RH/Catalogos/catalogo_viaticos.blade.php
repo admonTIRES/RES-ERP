@@ -53,16 +53,16 @@
                             <h5 class="text-center">Tarifas</h5>
                             <div class="col-12">
                                 <div class="row">
-                                    <div class="col-4">
+                                    <div class="col-4 mt-4">
                                         <label>Diaria nacional</label>
                                         <input type="number" class="form-control" id="TARIFA_DIARIA_NACIONAL" name="TARIFA_DIARIA_NACIONAL">
                                     </div>
-                                    <div class="col-4">
+                                    <div class="col-4 mt-4">
                                         <label>Diaria internacional </label>
                                         <input type="number" class="form-control" id="TARIFA_DIARIA_INTERNACIONAL" name="TARIFA_DIARIA_INTERNACIONAL">
                                     </div>
                                     <div class="col-4">
-                                        <label>Diaria con desayuno </label>
+                                        <label>Diaria con desayuno incluido en el hotel </label>
                                         <input type="number" class="form-control" id="TARIFA_DIARIA_DESAYUNO" name="TARIFA_DIARIA_DESAYUNO">
                                     </div>
                                     <div class="col-12 mt-4">
@@ -71,7 +71,7 @@
                                             <option value="" selected disabled>Seleccione una opción</option>
                                             <option value="1">Diaria nacional</option>
                                             <option value="2">Diaria internacional</option>
-                                            <option value="3">Diaria con desayuno</option>
+                                            <option value="3">Diaria con desayuno incluido en el hotel</option>
                                         </select>
                                     </div>
 
