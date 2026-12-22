@@ -865,6 +865,66 @@ class notificacionController extends Controller
              * 
              */
 
+            // $notiComprobantePago = collect([]);
+
+            // $usuariosComprobantePago = [1, 3];
+
+            // if (in_array($idUsuario, $usuariosComprobantePago)) {
+
+            //     $badgeComprobantePago = "<span style='
+            //     background-color:#ff9800;
+            //     color:white;
+            //     padding:3px 8px;
+            //     border-radius:6px;
+            //     font-size:11px;
+            //     font-weight:bold;
+            //     display:inline-block;
+            // '>Pendiente</span>";
+
+            //     $notiComprobantePago = DB::table('formulario_facturasproveedores as cp')
+            //         ->leftJoin('formulario_altaproveedor as fa', 'cp.RFC_PROVEEDOR', '=', 'fa.RFC_ALTA')
+            //         ->select(
+            //             'cp.*',
+            //             'fa.RAZON_SOCIAL_ALTA',
+            //             'fa.RFC_ALTA'
+            //         )
+            //         ->where(function ($query) {
+            //             $query->whereNull('cp.SUBIR_RECIBO_PAGO')->orWhere('cp.SUBIR_RECIBO_PAGO', '');
+            //         })
+            //         ->whereExists(function ($subquery) {
+            //             $subquery->select(DB::raw(1))
+            //                 ->from('relacionpagosproveedores as rp')
+            //                 ->whereRaw("
+            //         JSON_SEARCH(
+            //             rp.JSON_RELACIONES,
+            //             'one',
+            //             CAST(cp.ID_FORMULARIO_FACTURACION AS CHAR),
+            //             NULL,
+            //             '$[*].ID_FORMULARIO_FACTURACION'
+            //         ) IS NOT NULL
+            //     ");
+            //         })
+            //         ->orderBy('cp.created_at', 'desc')
+            //         ->get()
+            //         ->map(function ($n) use ($badgeComprobantePago) {
+
+            //             $nombreProveedor = !empty($n->RAZON_SOCIAL_ALTA) ? $n->RAZON_SOCIAL_ALTA : 'Sin proveedor';
+            //             $fechaFactura = !empty($n->FECHA_FACTURA) ? $n->FECHA_FACTURA : $n->FECHA_FACTURA_EXTRANJERO;
+            //             $numeroFactura = !empty($n->FOLIO_FISCAL) ? $n->FOLIO_FISCAL : $n->NO_FACTURA_EXTRANJERO;
+
+            //             return [
+            //                 'titulo' => 'Cargar comprobante de pago',
+            //                 'detalle' => 'Proveedor: ' . $nombreProveedor . '<br>Factura: ' . ($numeroFactura ?: 'Sin número'),
+            //                 'fecha' => 'Fecha de factura: ' . ($fechaFactura ?: 'Sin fecha'),
+            //                 'fecha_sort' => $fechaFactura ?: $n->created_at,
+            //                 'estatus_badge' => $badgeComprobantePago,
+            //                 'link' => url('/comprobantepagos')
+            //             ];
+            //         });
+            // }
+
+
+
             $notiComprobantePago = collect([]);
 
             $usuariosComprobantePago = [1, 3];
@@ -872,14 +932,14 @@ class notificacionController extends Controller
             if (in_array($idUsuario, $usuariosComprobantePago)) {
 
                 $badgeComprobantePago = "<span style='
-                background-color:#ff9800;
-                color:white;
-                padding:3px 8px;
-                border-radius:6px;
-                font-size:11px;
-                font-weight:bold;
-                display:inline-block;
-            '>Pendiente</span>";
+        background-color:#ff9800;
+        color:white;
+        padding:3px 8px;
+        border-radius:6px;
+        font-size:11px;
+        font-weight:bold;
+        display:inline-block;
+    '>Pendiente</span>";
 
                 $notiComprobantePago = DB::table('formulario_facturasproveedores as cp')
                     ->leftJoin('formulario_altaproveedor as fa', 'cp.RFC_PROVEEDOR', '=', 'fa.RFC_ALTA')
@@ -889,11 +949,16 @@ class notificacionController extends Controller
                         'fa.RFC_ALTA'
                     )
                     ->where(function ($query) {
-                        $query->whereNull('cp.SUBIR_RECIBO_PAGO')->orWhere('cp.SUBIR_RECIBO_PAGO', '');
+                        $query->whereNull('cp.SUBIR_RECIBO_PAGO')
+                            ->orWhere('cp.SUBIR_RECIBO_PAGO', '');
                     })
                     ->whereExists(function ($subquery) {
                         $subquery->select(DB::raw(1))
                             ->from('relacionpagosproveedores as rp')
+
+                            // SOLO RELACIONES DE PAGO APROBADAS
+                            ->where('rp.ESTADO_APROBACION', 'Aprobada')
+
                             ->whereRaw("
                     JSON_SEARCH(
                         rp.JSON_RELACIONES,
@@ -908,9 +973,17 @@ class notificacionController extends Controller
                     ->get()
                     ->map(function ($n) use ($badgeComprobantePago) {
 
-                        $nombreProveedor = !empty($n->RAZON_SOCIAL_ALTA) ? $n->RAZON_SOCIAL_ALTA : 'Sin proveedor';
-                        $fechaFactura = !empty($n->FECHA_FACTURA) ? $n->FECHA_FACTURA : $n->FECHA_FACTURA_EXTRANJERO;
-                        $numeroFactura = !empty($n->FOLIO_FISCAL) ? $n->FOLIO_FISCAL : $n->NO_FACTURA_EXTRANJERO;
+                        $nombreProveedor = !empty($n->RAZON_SOCIAL_ALTA)
+                            ? $n->RAZON_SOCIAL_ALTA
+                            : 'Sin proveedor';
+
+                        $fechaFactura = !empty($n->FECHA_FACTURA)
+                            ? $n->FECHA_FACTURA
+                            : $n->FECHA_FACTURA_EXTRANJERO;
+
+                        $numeroFactura = !empty($n->FOLIO_FISCAL)
+                            ? $n->FOLIO_FISCAL
+                            : $n->NO_FACTURA_EXTRANJERO;
 
                         return [
                             'titulo' => 'Cargar comprobante de pago',
@@ -923,7 +996,7 @@ class notificacionController extends Controller
                     });
             }
 
-
+            
             /**
              * 18. NOTIFICACIONES - REP PENDIENTE DE REVISIÓN
              */

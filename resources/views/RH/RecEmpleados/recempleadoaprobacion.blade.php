@@ -227,12 +227,7 @@
                                 <div class="col-3 mt-3">
                                     <label class="form-label">Número de días de descanso y/o séptimos</label>
                                     <div class="input-group">
-                                        <input type="text"
-                                            class="form-control"
-                                            id="NO_DIAS_VACACIONES"
-                                            name="NO_DIAS_VACACIONES"
-                                            placeholder="Selecciona días no laborales">
-
+                                        <input type="text" class="form-control" id="NO_DIAS_VACACIONES" name="NO_DIAS_VACACIONES" placeholder="Selecciona días no laborales">
                                     </div>
                                     <div id="contenedorCalendarioFix"></div>
                                 </div>

@@ -369,8 +369,6 @@ $(document).ready(function() {
         }, function (response) {
             mostrarContrato(response);
         });
-
-            
             
         } else if (row.data().TIPO_SOLICITUD === "2") {
             $('#SOLIDA_ALMACEN').show();
@@ -383,12 +381,16 @@ $(document).ready(function() {
             $('#GOCE_SUELDO').hide();
             $('#SOLIDA_ALMACEN').hide();
 
+            cargarDiasNoLaborales(row.data().NO_DIAS_VACACIONES);
+
         $.get('/obtenerContratoPorFechaVacaciones/' + CURP, {
-        fecha_inicio_vacaciones: $('#FECHA_INICIO_VACACIONES').val()
-        }, function (response) {
-            mostrarContrato(response);
-        });
+            fecha_inicio_vacaciones: $('#FECHA_INICIO_VACACIONES').val()
+            }, function (response) {
+                mostrarContrato(response);
+            });
                     
+
+
 
         }
 
@@ -457,10 +459,7 @@ $('#Tablarecempleadoaprobacion tbody').on('click', 'td>button.EDITAR', function 
     var row = Tablarecempleadoaprobacion.row(tr);
     ID_FORMULARIO_RECURSOS_EMPLEADOS = row.data().ID_FORMULARIO_RECURSOS_EMPLEADOS;
 
-
     cargarMaterialesDesdeJSON(row.data().MATERIALES_JSON);
-
-
     
      var CURP = row.data().CURP;
 
@@ -513,13 +512,14 @@ $('#Tablarecempleadoaprobacion tbody').on('click', 'td>button.EDITAR', function 
         $('#GOCE_SUELDO').hide();
         $('#SOLIDA_ALMACEN').hide();
 
-       $.get('/obtenerContratoPorFechaVacaciones/' + CURP, {
-    fecha_inicio_vacaciones: $('#FECHA_INICIO_VACACIONES').val()
-    }, function (response) {
-        mostrarContrato(response);
-    });
-                
+        cargarDiasNoLaborales(row.data().NO_DIAS_VACACIONES);
 
+       $.get('/obtenerContratoPorFechaVacaciones/' + CURP, {
+            fecha_inicio_vacaciones: $('#FECHA_INICIO_VACACIONES').val()
+            }, function (response) {
+                mostrarContrato(response);
+            });
+            
     }
 
     if (row.data().CONCEPTO_PERMISO === "9") {
@@ -665,14 +665,6 @@ function revisarSelects() {
     document.getElementById("FECHA_ESTIMADA").style.display = mostrar ? "block" : "none";
 }
 
-
-
-
-
-
-
-
-
 document.addEventListener("DOMContentLoaded", function () {
     const radios = document.querySelectorAll('input[name="MATERIAL_RETORNA_SALIDA"]');
     const fechaDiv = document.getElementById("FECHA_ESTIMADA");
@@ -691,9 +683,6 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 });
-
-
-
 
 document.addEventListener("DOMContentLoaded", function () {
     const select = document.getElementById("TIPO_SOLICITUD");
@@ -741,9 +730,6 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 });
 
-
-
-
 document.addEventListener("DOMContentLoaded", function () {
     const selectConcepto = document.getElementById("CONCEPTO_PERMISO");
     const divExplique = document.getElementById("EXPLIQUE_PERMISO");
@@ -760,8 +746,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 });
-
-
 
 
 // document.addEventListener("DOMContentLoaded", function () {
@@ -794,7 +778,6 @@ document.addEventListener("DOMContentLoaded", function () {
 //         inputFirmadoPor.value =  usuarioNombre + " el " + fechaSalida ;
 //     });
 // });
-
 
 document.addEventListener("DOMContentLoaded", function () {
     const btnFirmar = document.getElementById("FIRMAR_SOLICITUD_APROBACION");
@@ -844,7 +827,6 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 });
 
-
 document.addEventListener("DOMContentLoaded", function () {
     const concepto = document.getElementById("CONCEPTO_PERMISO");
     const inputDias = document.getElementById("NODIAS_PERMISO");
@@ -885,8 +867,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 });
-
-
 
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -931,8 +911,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
-
-
 document.addEventListener('DOMContentLoaded', function () {
     const selectSubir = document.getElementById('SUBIR_DOCUMENTO');
     const divDocumento = document.getElementById('SUBIR_DOCUMENTOS_SOLICITUDES');
@@ -945,9 +923,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 });
-
-
-
 
 
 /////// DESCARGAR DOCUMENTOS
@@ -1015,140 +990,250 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
 
-
-
-
-
-
-
-
 function crearFechaLocal(ymd) {
+
     let p = ymd.split("-");
+
     return new Date(p[0], p[1] - 1, p[2]);
+
 }
 
+
 function formatearLocal(d) {
+
     let y = d.getFullYear();
     let m = (d.getMonth() + 1).toString().padStart(2, "0");
     let da = d.getDate().toString().padStart(2, "0");
+
     return `${y}-${m}-${da}`;
+
 }
 
-let diasNoLaborales = new Set();  
-                                  
-$(document).ready(() => {
+
+let diasNoLaborales = new Set();
+let sincronizandoCalendario = false;
+
+$(document).ready(function () {
+
+    const inputDias = $("#NO_DIAS_VACACIONES");
 
 
-    $("#NO_DIAS_VACACIONES").datepicker({
+    inputDias.datepicker({
         format: "yyyy-mm-dd",
         autoclose: false,
-        language: "es"
-    }).on("changeDate", function (e) {
-
-        let fecha = formatearLocal(e.date);
-
-
-        let dow = e.date.getDay();
-
-        if (dow === 0) {
-        } else {
-            // Alternar selección
-            if (diasNoLaborales.has(fecha)) {
-                diasNoLaborales.delete(fecha);
-            } else {
-                diasNoLaborales.add(fecha);
-            }
-        }
-
-        // Mostrar lista de festivos seleccionados
-        $("#NO_DIAS_VACACIONES").val([...diasNoLaborales].join(", "));
-
-        calcularVacaciones();
+        language: "es",
+        multidate: true,
+        multidateSeparator: ", ",
+        daysOfWeekDisabled: [],
+        clearBtn: true,
+        forceParse: false,
+        todayHighlight: true
     });
 
 
-    // Activar otros calendarios
-    $("#FECHA_INICIO_VACACIONES, #FECHA_TERMINACION_VACACIONES, #FECHA_INICIALABORES_VACACIONES")
-        .datepicker({
-            format: "yyyy-mm-dd",
-            autoclose: true,
-            language: "es"
-        });
+    inputDias.on("changeDate clearDate", function () {
+
+        if (sincronizandoCalendario) return;
+
+        const fechas = inputDias.datepicker("getDates");
+
+        diasNoLaborales = new Set(
+            fechas.map(fecha => formatearLocal(fecha))
+        );
+
+
+        inputDias.val([...diasNoLaborales].join(", "));
+
+
+        calcularVacaciones();
+
+    });
+
+
+    inputDias.on("input", function () {
+
+        if (sincronizandoCalendario) return;
+
+        const texto = $(this).val();
+
+
+        const fechas = texto
+            .split(",").map(fecha => fecha.trim()).filter(fecha => {
+
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
+                    return false;
+                }
+
+                const fechaLocal = crearFechaLocal(fecha);
+
+                return formatearLocal(fechaLocal) === fecha;
+
+            });
+
+
+        diasNoLaborales = new Set(fechas);
+
+
+        sincronizandoCalendario = true;
+
+
+        inputDias.datepicker(
+            "setDates",
+            [...diasNoLaborales].map(fecha => crearFechaLocal(fecha))
+        );
+
+
+        inputDias.val(texto);
+
+        sincronizandoCalendario = false;
+
+        calcularVacaciones();
+
+    });
+
+
+    inputDias.on("blur", function () {
+        $(this).val([...diasNoLaborales].join(", "));
+    });
+
+    $(
+        "#FECHA_INICIO_VACACIONES, " +
+        "#FECHA_TERMINACION_VACACIONES, " +
+        "#FECHA_INICIALABORES_VACACIONES"
+    ).datepicker({
+        format: "yyyy-mm-dd",
+        autoclose: true,
+        language: "es"
+    });
+
+
+    $("#DIAS_DISFRUTAR_VACACIONES").on("input",calcularVacaciones);
+    $("#FECHA_INICIO_VACACIONES").on("change changeDate",calcularVacaciones);
+
 });
-
-
 
 function calcularVacaciones() {
 
-    let dias = parseInt($("#DIAS_DISFRUTAR_VACACIONES").val());
+    let dias = parseInt(
+        $("#DIAS_DISFRUTAR_VACACIONES").val()
+    );
+
     let inicio = $("#FECHA_INICIO_VACACIONES").val();
-    if (!dias || !inicio) return;
+    let descansos = $("#NO_DIAS_VACACIONES").val().trim();
+
+
+    if (descansos === "" || diasNoLaborales.size === 0) {
+        $("#FECHA_TERMINACION_VACACIONES").datepicker("update", "");
+        $("#FECHA_INICIALABORES_VACACIONES").datepicker("update", "");
+        return;
+    }
+
+    if (!dias || dias <= 0 || !inicio) {
+
+        $("#FECHA_TERMINACION_VACACIONES").datepicker("update", "");
+        $("#FECHA_INICIALABORES_VACACIONES").datepicker("update", "");
+
+        return;
+
+    }
 
 
     let fecha = crearFechaLocal(inicio);
-    let usados = 1;
+
+
+    if (isNaN(fecha.getTime()) || formatearLocal(fecha) !== inicio)
+    {
+
+        $("#FECHA_TERMINACION_VACACIONES").datepicker("update", "");
+        $("#FECHA_INICIALABORES_VACACIONES").datepicker("update", "");
+
+        return;
+
+    }
+
+
+    let usados = 0;
 
 
     while (usados < dias) {
 
-        fecha.setDate(fecha.getDate() + 1);
-
         let ymd = formatearLocal(fecha);
-        let dow = fecha.getDay();
 
-
-        if (dow === 0) {
-            continue;
+        if (!diasNoLaborales.has(ymd)) {
+            usados++;
         }
 
-        if (diasNoLaborales.has(ymd)) {
-            continue;
+        if (usados < dias) {
+            fecha.setDate(fecha.getDate() + 1);
         }
 
-        usados++;
     }
 
     let fin = formatearLocal(fecha);
 
-    $("#FECHA_TERMINACION_VACACIONES").val(fin);
+    $("#FECHA_TERMINACION_VACACIONES").datepicker("update", fin);
+
 
     calcularRegreso(fin);
-}
 
+}
 
 function calcularRegreso(fin) {
 
-
     let d = crearFechaLocal(fin);
+
 
     while (true) {
 
         d.setDate(d.getDate() + 1);
-
         let ymd = formatearLocal(d);
-        let dow = d.getDay();
 
-
-        if (dow === 0) {
-            continue;
-        }
 
         if (diasNoLaborales.has(ymd)) {
             continue;
         }
 
-        $("#FECHA_INICIALABORES_VACACIONES").val(ymd);
+
+        $("#FECHA_INICIALABORES_VACACIONES").datepicker("update", ymd);
+
         break;
+
     }
+
 }
-
-
 
 $("#DIAS_DISFRUTAR_VACACIONES").on("input", calcularVacaciones);
 $("#FECHA_INICIO_VACACIONES").on("change", calcularVacaciones);
 
 
+function cargarDiasNoLaborales(fechasGuardadas) {
 
+    const inputDias = $("#NO_DIAS_VACACIONES");
+
+    diasNoLaborales.clear();
+    sincronizandoCalendario = true;
+
+    const fechas = (fechasGuardadas || "").split(",").map(fecha => fecha.trim()).filter(fecha =>
+        {
+
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
+                return false;
+            }
+
+            return formatearLocal(crearFechaLocal(fecha)) === fecha;
+
+        });
+
+    diasNoLaborales = new Set(fechas);
+    inputDias.datepicker("setDates",[...diasNoLaborales].map(fecha => crearFechaLocal(fecha)));
+
+    inputDias.val([...diasNoLaborales].join(", "));
+
+    sincronizandoCalendario = false;
+
+    calcularVacaciones();
+
+}
 
 
 
