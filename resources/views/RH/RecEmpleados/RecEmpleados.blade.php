@@ -3,6 +3,51 @@
 @section('contenido')
 
 
+<style>
+    .comprobacion-item {
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 15px;
+        background-color: #ffffff;
+        transition: background-color 0.2s, border-color 0.2s;
+    }
+
+    .comprobacion-excedida,
+    .comprobacion-fecha-invalida {
+        border: 2px solid #dc3545 !important;
+        background-color: #fff1f2 !important;
+    }
+
+    .comprobacion-excedida .gasto-comprobacion,
+    .comprobacion-excedida .total-comprobacion {
+        border-color: #dc3545 !important;
+        color: #dc3545 !important;
+    }
+
+    .comprobacion-fecha-invalida .fecha-comprobacion {
+        border-color: #dc3545 !important;
+        color: #dc3545 !important;
+    }
+
+    .alerta-tarifa-comprobacion,
+    .alerta-fecha-comprobacion {
+        font-size: 13px;
+        font-weight: 500;
+        color: #dc3545;
+        margin-top: 10px;
+    }
+
+    .info-tarifa-comprobacion,
+    .info-fecha-comprobacion {
+        font-size: 12px;
+        color: #6c757d;
+    }
+
+    #modalcomprobacion .datepicker {
+        z-index: 9999 !important;
+    }
+</style>
 
 <div class="contenedor-contenido">
     <ol class="breadcrumb mb-5">
@@ -170,7 +215,7 @@
                                         <div class="col-4">
                                             <label class="form-label">Fecha Ingreso: </label>
                                             <div class="input-group">
-                                                <input type="text" class="form-control mydatepicker" placeholder="aaaa-mm-dd" id="FECHA_INGRESO_VACACIONES" name="FECHA_INGRESO_VACACIONES" required readonly>
+                                                <input type="text" class="form-control mydatepicker" placeholder="aaaa-mm-dd" id="FECHA_INGRESO_VACACIONES" name="FECHA_INGRESO_VACACIONES" required readonly style="pointer-events:none; background-color:#e9ecef;" required tabindex="-1">
                                                 <span class="input-group-text"><i class="bi bi-calendar-event"></i></span>
                                             </div>
                                         </div>
@@ -242,15 +287,19 @@
 
                                 <div class="col-12 mt-3">
                                     <div class="row">
-                                        <div class="col-6">
+                                        <div class="col-4">
                                             <label class="form-label">Cargo *</label>
                                             <input type="text" class="form-control" id="CARGO_ANTICIPO" name="CARGO_ANTICIPO" readonly>
                                         </div>
-                                        <!-- <div class="col-4">
-                                        <label class="form-label">Cantidad solicitada *</label>
-                                        <input type="number" class="form-control" id="CANTIDAD_ANTICIPO" name="CANTIDAD_ANTICIPO" readonly>
-                                    </div> -->
-                                        <div class="col-6">
+                                        <div class="col-4">
+                                            <label class="form-label">Solicitud *</label>
+                                            <select class="form-control" id="SOLICITUD_TIPO" name="SOLICITUD_TIPO" required>
+                                                <option value="" selected disabled>Seleccione una opción</option>
+                                                <option value="1">Nacional</option>
+                                                <option value="2">Extranjera</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-4">
                                             <label class="form-label">Moneda *</label>
                                             <select class="form-control" id="MONEDA_ANTICIPO" name="MONEDA_ANTICIPO" required>
                                                 <option value="" disabled selected>Seleccione una opción</option>
@@ -261,29 +310,28 @@
                                         </div>
                                     </div>
                                 </div>
-
-
-
                                 <div class="col-12 mt-3">
                                     <div class="row">
-                                        <div class="col-6">
+                                        <div class="col-5">
                                             <label class="form-label">Fecha inicio *</label>
                                             <div class="input-group">
                                                 <input type="text" class="form-control mydatepicker" placeholder="aaaa-mm-dd" id="FECHA_INICIO_ANTICIPO" name="FECHA_INICIO_ANTICIPO" required>
                                                 <span class="input-group-text"><i class="bi bi-calendar-event"></i></span>
                                             </div>
                                         </div>
-                                        <div class="col-6">
+                                        <div class="col-5">
                                             <label class="form-label">Fecha fin *</label>
                                             <div class="input-group">
                                                 <input type="text" class="form-control mydatepicker" placeholder="aaaa-mm-dd" id="FECHA_FIN_ANTICIPO" name="FECHA_FIN_ANTICIPO" required>
                                                 <span class="input-group-text"><i class="bi bi-calendar-event"></i></span>
                                             </div>
                                         </div>
+                                        <div class="col-2">
+                                            <label class="form-label">Días *</label>
+                                            <input type="text" class="form-control" id="DIAS_SOLICITUD" name="DIAS_SOLICITUD" readonly>
+                                        </div>
                                     </div>
                                 </div>
-
-
                                 <div class="mt-3">
                                     <div class="row">
                                         <div class="col-6 mb-3">
@@ -295,7 +343,6 @@
                                     </div>
                                     <div class="conceptodiv mt-4"></div>
                                 </div>
-
                                 <div class="row mb-3">
                                     <div class="col-4 mx-auto  text-center">
                                         <div class="form-group">
@@ -305,8 +352,8 @@
                                         </div>
                                     </div>
                                 </div>
-
                             </div>
+
                             <div class="mt-3">
                                 <label>Observaciones / motivo *</label>
                                 <textarea class="form-control" id="OBSERVACIONES_REC" name="OBSERVACIONES_REC" rows="3" required></textarea>
@@ -482,7 +529,7 @@
                             <div class="card-body">
                                 <div class="card-body position-relative" id="tabla_activo" style="display: block;">
                                     <i id="loadingIcon" class="bi bi-arrow-repeat position-absolute spin" style="top: 10px; left: 10px; font-size: 24px; display: none;"></i>
-                                    <table id="Tablahistorialconcepto" class="table table-hover bg-white table-bordered text-center w-100 TableCustom"></table>
+                                    <table id="Tablacomprobacion" class="table table-hover bg-white table-bordered text-center w-100 TableCustom"></table>
                                 </div>
                             </div>
                         </div>
@@ -524,31 +571,106 @@
 
 
 
-
-
-
 <div class="modal fade" id="modalcomprobacion" tabindex="-1" role="dialog">
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
-            <form method="post" enctype="multipart/form-data" id="formulariocomprobacion" style="background-color: #ffffff;">
+
+            <form method="post" enctype="multipart/form-data"
+                id="formulariocomprobacion"
+                style="background-color: #ffffff;">
+
                 <div class="modal-header bg-white text-dark">
+
                     <h5 class="modal-title">Nueva comprobación</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+
+                    <button type="button" class="btn-close"
+                        data-bs-dismiss="modal" aria-label="Close">
+                    </button>
+
                 </div>
+
                 <div class="modal-body">
+
                     {!! csrf_field() !!}
+                    <div class="row">
+                        <div class="col-4">
+                            <label class="form-label">Fecha inicio</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="FECHA_INICIO_COMPROBACION" name="FECHA_INICIO_COMPROBACION" placeholder="aaaa-mm-dd" readonly>
+                                <span class="input-group-text">
+                                    <i class="bi bi-calendar-event"></i>
+                                </span>
+                            </div>
+                        </div>
 
+                        <div class="col-4">
+                            <label class="form-label">Fecha fin</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="FECHA_FIN_COMPROBACION" name="FECHA_FIN_COMPROBACION" placeholder="aaaa-mm-dd" readonly>
+                                <span class="input-group-text">
+                                    <i class="bi bi-calendar-event"></i>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label">Total del anticipo</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" class="form-control text-center" id="TOTAL_ANTICIPO_COMPROBACION" name="TOTAL_ANTICIPO_COMPROBACION" step="0.01" value="0.00" readonly>
+                            </div>
+                        </div>
+                        <div class="col-4 mt-4">
+                            <label class="form-label">Cliente</label>
+                            <input type="text" class="form-control" id="CLIENTE_COMPROBACION" name="CLIENTE_COMPROBACION" required>
+                        </div>
+                        <div class="col-4 mt-4">
+                            <label class="form-label">Curso / Proyecto</label>
+                            <input type="text" class="form-control" id="PROYECTO_COMPROBACION" name="PROYECTO_COMPROBACION" required>
+                        </div>
+                        <div class="col-4 mt-4">
+                            <label class="form-label">Lugar del curso / Proyecto:</label>
+                            <input type="text" class="form-control" id="LUGAR_COMPROBACION" name="LUGAR_COMPROBACION" required>
+                        </div>
+                    </div>
 
+                    <hr class="mt-4">
+
+                    <div class="mt-3">
+                        <div class="row">
+                            <div class="col-12 mb-3">
+                                <label>Agregar ítem de comprobación</label>
+                                <button id="botoncomprobacion" type="button" class="btn btn-danger ml-2 rounded-pill" title="Agregar">
+                                    <i class="bi bi-plus-circle-fill"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="comprobaciondiv mt-3"></div>
+                    </div>
+                    <hr class="mt-4">
+                    <div class="row mt-4 mb-3 justify-content-center">
+                        <div class="col-4 text-center">
+                            <label class="form-label">Total comprobado</label>
+                            <input type="number" class="form-control text-center" id="TOTAL_COMPROBADO" name="TOTAL_COMPROBADO" step="0.01" value="0.00" readonly>
+                        </div>
+                        <div class="col-4 text-center">
+                            <label class="form-label">
+                                Total facturas XML
+                            </label>
+                            <input type="number" class="form-control text-center" id="TOTAL_FACTURAS_XML" name="TOTAL_FACTURAS_XML" step="0.01" value="0.00" readonly>
+                        </div>
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Cerrar</button>
                     <button type="button" class="btn btn-success" id="guardarcomprobacion">Guardar</button>
-                </div>
+                    <button type="button" class="btn btn-primary" id="finalizarcomprobacion">Finalizar comprobación</button>
 
+                </div>
             </form>
         </div>
     </div>
 </div>
+
 
 
 

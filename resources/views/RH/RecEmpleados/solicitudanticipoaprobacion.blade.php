@@ -4,6 +4,23 @@
 
 
 
+
+<style>
+    .bg-verde-suave {
+        background-color: #d1e7dd !important;
+    }
+
+    .bg-rojo-suave {
+        background-color: #f8d7da !important;
+    }
+
+    .color-vo {
+        transition: background-color 0.3s ease;
+    }
+</style>
+
+
+
 <div class="contenedor-contenido">
     <ol class="breadcrumb mb-5" style="display: flex; justify-content: center; align-items: center;">
         <h3 style="color: #ffffff; margin: 0;"> <i class="bi bi-check2-circle"></i>&nbsp;Solicitud de anticipo de gastos de viaje - Aprobación</h3>
@@ -12,16 +29,7 @@
         <table id="Tablasolicitudanticipoaprobacion" class="table table-hover bg-white table-bordered text-center w-100 TableCustom">
         </table>
     </div>
-
 </div>
-
-
-
-
-
-
-
-
 
 <div class="modal fade" id="miModal_RECURSOSEMPLEADOS" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl">
@@ -67,11 +75,19 @@
                     <div id="SOLICITUD_ANTICIPO">
                         <div class="col-12 mt-3">
                             <div class="row">
-                                <div class="col-6">
+                                <div class="col-4">
                                     <label class="form-label">Cargo *</label>
                                     <input type="text" class="form-control" id="CARGO_ANTICIPO" name="CARGO_ANTICIPO" readonly>
                                 </div>
-                                <div class="col-6">
+                                <div class="col-4">
+                                    <label class="form-label">Solicitud *</label>
+                                    <select class="form-control" id="SOLICITUD_TIPO" name="SOLICITUD_TIPO" required>
+                                        <option value="" selected disabled>Seleccione una opción</option>
+                                        <option value="1">Nacional</option>
+                                        <option value="2">Extranjera</option>
+                                    </select>
+                                </div>
+                                <div class="col-4">
                                     <label class="form-label">Moneda *</label>
                                     <select class="form-control" id="MONEDA_ANTICIPO" name="MONEDA_ANTICIPO" required>
                                         <option value="" disabled selected>Seleccione una opción</option>
@@ -109,6 +125,22 @@
                                     <label>Total</label>
                                     <input type="number" class="form-control floating-input text-center" id="TOTAL_CONCEPTO" name="TOTAL_CONCEPTO" step="0.01"
                                         value="0.00" readonly>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3" id="TASA_DIV" style="display: none;">
+                            <div class="col-8 mx-auto">
+                                <div class="d-flex">
+                                    <div class="form-group w-50 text-center px-2">
+                                        <label>Tasa de cambio</label>
+                                        <input type="number" class="form-control text-center" id="TASA_CAMBIO" name="TASA_CAMBIO" step="0.01" value="0.00">
+                                    </div>
+                                    <div class="form-group w-50 text-center px-2">
+                                        <label>Total pesos</label>
+                                        <input type="number" class="form-control text-center" id="TOTAL_CONVERSION" name="TOTAL_CONVERSION" step="0.01" value="0.00" readonly>
+                                    </div>
+
                                 </div>
                             </div>
                         </div>
@@ -161,11 +193,11 @@
                     <div id="APROBACION_ANTICIPO" style="display: block;">
                         <div class="col-12 mt-3">
                             <label>Estado de Aprobación</label>
-                                <select class="form-control" id="ESTADO_APROBACION_ANTICIPO" name="ESTADO_APROBACION_ANTICIPO" required>
-                                    <option value="" selected disabled>Seleccione una opción</option>
-                                    <option value="Aprobada">Aprobada</option>
-                                    <option value="Rechazada">Rechazada</option>
-                                </select>
+                            <select class="form-control" id="ESTADO_APROBACION_ANTICIPO" name="ESTADO_APROBACION_ANTICIPO" required>
+                                <option value="" selected disabled>Seleccione una opción</option>
+                                <option value="Aprobada">Aprobada</option>
+                                <option value="Rechazada">Rechazada</option>
+                            </select>
                         </div>
 
                         <div class="col-12 mt-3" id="motivo-rechazo-anticipo" style="display: none;">
@@ -190,7 +222,7 @@
                         </div>
                     </div>
 
-                    <div class="col-12 mt-3" >
+                    <div class="col-12 mt-3" id="DIV_FIRMAR_APROBACION" style="display:none; margin-top:10px;">
                         <div class="row justify-content-center">
                             <div class="col-6 text-center">
                                 <button type="button"
@@ -205,6 +237,26 @@
 
                     <input type="hidden" id="FIRMO_APROBACION_ANTICIPO" name="FIRMO_APROBACION_ANTICIPO" value="">
 
+
+                    <div class="col-12 mt-3">
+                        <label>Subir documento </label>
+                        <div id="estado-container" class="p-2 rounded">
+                            <select class="form-control" id="SUBIR_SOLICITUD_PDF" name="SUBIR_SOLICITUD_PDF">
+                                <option value="" selected disabled>Seleccione una opción</option>
+                                <option value="Sí">Sí</option>
+                                <option value="No">No</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3" id="SUBIR_DOCUMENTOS_SOLICITUDES" style="display: none;">
+                        <label>Subir documento *</label>
+                        <div class="input-group">
+                            <input type="file" class="form-control" id="SOLICITUD_ANTICIPO_PDF" name="SOLICITUD_ANTICIPO_PDF" accept=".pdf" style="width: auto; flex: 1;" required>
+                            <button type="button" class="btn btn-light btn-sm ms-2" id="quitar_recibo" style="display:none;">Quitar archivo</button>
+                        </div>
+                    </div>
+                    <div id="RECIBO_ERROR" class="text-danger" style="display:none;">Por favor, sube un archivo PDF</div>
 
 
                 </div>

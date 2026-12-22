@@ -516,6 +516,39 @@
                                         </a>
                                     </li>
                                     @endif
+                                    <hr class="dropdown-divider">
+                                    <li>
+                                        <a class="dropdown-item" href="{{ url('/depositoviaticos') }}">
+                                            Depósito de viáticos
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                            <hr class="dropdown-divider">
+                            <li class="dropdown-submenu">
+                                <a class="dropdown-item dropdown-toggle" href="#">
+                                    Comprobaciones
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li>
+                                        <a class="dropdown-item" href="{{ url('/') }}">
+                                            Vo.Bo
+                                        </a>
+                                    </li>
+                                    @if(auth()->user()->hasRoles(['Superusuario','Administrador','externo']))
+                                    <hr class="dropdown-divider">
+                                    <li>
+                                        <a class="dropdown-item" href="{{ url('/solicitudanticipoaprobacion') }}">
+                                            Aprobación
+                                        </a>
+                                    </li>
+                                    @endif
+                                    <hr class="dropdown-divider">
+                                    <li>
+                                        <a class="dropdown-item" href="{{ url('/depositoviaticos') }}">
+                                            Bitácora de comprobaciones
+                                        </a>
+                                    </li>
                                 </ul>
                             </li>
                             @endif
@@ -806,7 +839,7 @@
     @endif
 
     @if(request()->is('contratacion'))
-    <script src="/assets/js_sitio/contratacion/contratacion.js?v=22"></script>
+    <script src="/assets/js_sitio/contratacion/contratacion.js?v=23"></script>
     <!-- Form wizard -->
     <script src="/assets/plugins/form_wizard_steps_bootstrap/form_wizard_script.js"></script>
     @endif
@@ -824,7 +857,7 @@
     @endif
 
     @if(request()->is('recempleado'))
-    <script src="/assets/js_sitio/RecEmpleados/recursosempleado.js?v=4"></script>
+    <script src="/assets/js_sitio/RecEmpleados/recursosempleado.js?v=5"></script>
     @endif
 
     @if(request()->is('solicitudesvobo'))
@@ -832,7 +865,7 @@
     @endif
 
     @if(request()->is('solicitudesaprobaciones'))
-    <script src="/assets/js_sitio/RecEmpleados/recempleadoaprobacion.js?v=3"></script>
+    <script src="/assets/js_sitio/RecEmpleados/recempleadoaprobacion.js?v=4"></script>
     @endif
 
     @if(request()->is('requisiciondepersonalsolicitud'))
@@ -942,12 +975,15 @@
     @endif
 
     @if(request()->is('solicitudanticipovobo'))
-    <script src="/assets/js_sitio/RecEmpleados/solicitudanticipovobo.js"></script>
+    <script src="/assets/js_sitio/RecEmpleados/solicitudanticipovobo.js?v=1"></script>
     @endif
 
-
     @if(request()->is('solicitudanticipoaprobacion'))
-    <script src="/assets/js_sitio/RecEmpleados/solicitudanticipoaprobacion.js"></script>
+    <script src="/assets/js_sitio/RecEmpleados/solicitudanticipoaprobacion.js?v=1"></script>
+    @endif
+
+    @if(request()->is('depositoviaticos'))
+    <script src="/assets/js_sitio/RecEmpleados/depositoviaticos.js?v=1"></script>
     @endif
 
     <script src="/assets/js_sitio/externo.js?v=1.0"></script>

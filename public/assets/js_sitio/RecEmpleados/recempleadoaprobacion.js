@@ -2,8 +2,6 @@
 ID_FORMULARIO_RECURSOS_EMPLEADOS = 0
 
 
-
-
 const Modalmr = document.getElementById('miModal_RECURSOSEMPLEADOS');
 Modalmr.addEventListener('hidden.bs.modal', event => {
 
@@ -51,15 +49,8 @@ Modalmr.addEventListener('hidden.bs.modal', event => {
 
 });
 
-
-
-
-
-
-
 $("#NUEVO_RECUROSEMPLEADO").click(function (e) {
     e.preventDefault();
-
 
        
     $('#formularioRECURSOSEMPLEADO').each(function(){
@@ -226,7 +217,6 @@ $("#guardaRECEMPLEADOS").click(function (e) {
     
 });
 
-
 var Tablarecempleadoaprobacion = $("#Tablarecempleadoaprobacion").DataTable({
     language: { url: "https://cdn.datatables.net/plug-ins/1.10.15/i18n/Spanish.json" },
     lengthChange: true,
@@ -301,11 +291,6 @@ columnDefs: [
 
 });
 
-
-
-
-
-
 $('#Tablarecempleadoaprobacion').on('click', '.ver-archivo-recempleado', function () {
     var tr = $(this).closest('tr');
     var id = $(this).data('id');
@@ -319,8 +304,6 @@ $('#Tablarecempleadoaprobacion').on('click', '.ver-archivo-recempleado', functio
     
     abrirModal(url, 'Documento');
 });
-
-
 
 $(document).ready(function() {
     $('#Tablarecempleadoaprobacion tbody').on('click', 'td>button.VISUALIZAR', function () {
@@ -451,9 +434,6 @@ $(document).ready(function() {
     });
 });
 
-
-
-
 $('#Tablarecempleadoaprobacion tbody').on('click', 'td>button.EDITAR', function () {
     var tr = $(this).closest('tr');
     var row = Tablarecempleadoaprobacion.row(tr);
@@ -569,7 +549,6 @@ $('#Tablarecempleadoaprobacion tbody').on('click', 'td>button.EDITAR', function 
 
     
 });
-
 
 
 

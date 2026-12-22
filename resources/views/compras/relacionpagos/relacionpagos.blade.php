@@ -109,6 +109,8 @@
         overflow: hidden;
     }
 </style>
+
+
 <div class="contenedor-contenido">
     <ol class="breadcrumb mt-2" style="display: flex; justify-content: center; align-items: center;">
         <h3 style="color: #ffffff; margin: 0;">
@@ -225,6 +227,7 @@
                         <input type="text" id="FIRMADO_POR" name="FIRMADO_POR" class="form-control" readonly required>
                     </div>
 
+                    
                     <div class="aprobacion-direccion-hoja mt-5" id="APROBACION_HOJA" style="display: none;">
                         <div class="bloque-aprobacion">
                             <div class="row">

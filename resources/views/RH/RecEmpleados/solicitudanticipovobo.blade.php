@@ -4,6 +4,20 @@
 
 
 
+<style>
+    .bg-verde-suave {
+        background-color: #d1e7dd !important;
+    }
+
+    .bg-rojo-suave {
+        background-color: #f8d7da !important;
+    }
+
+    .color-vo {
+        transition: background-color 0.3s ease;
+    }
+</style>
+
 <div class="contenedor-contenido">
     <ol class="breadcrumb mb-5" style="display: flex; justify-content: center; align-items: center;">
         <h3 style="color: #ffffff; margin: 0;"> <i class="bi bi-check2-circle"></i>&nbsp;Solicitud de anticipo de gastos de viaje - Vo.Bo</h3>
@@ -12,14 +26,7 @@
         <table id="Tablasolicitudanticipovobo" class="table table-hover bg-white table-bordered text-center w-100 TableCustom">
         </table>
     </div>
-
 </div>
-
-
-
-
-
-
 
 
 
@@ -65,13 +72,22 @@
                     </div>
 
                     <div id="SOLICITUD_ANTICIPO">
+
                         <div class="col-12 mt-3">
                             <div class="row">
-                                <div class="col-6">
+                                <div class="col-4">
                                     <label class="form-label">Cargo *</label>
                                     <input type="text" class="form-control" id="CARGO_ANTICIPO" name="CARGO_ANTICIPO" readonly>
                                 </div>
-                                <div class="col-6">
+                                <div class="col-4">
+                                    <label class="form-label">Solicitud *</label>
+                                    <select class="form-control" id="SOLICITUD_TIPO" name="SOLICITUD_TIPO" required>
+                                        <option value="" selected disabled>Seleccione una opción</option>
+                                        <option value="1">Nacional</option>
+                                        <option value="2">Extranjera</option>
+                                    </select>
+                                </div>
+                                <div class="col-4">
                                     <label class="form-label">Moneda *</label>
                                     <select class="form-control" id="MONEDA_ANTICIPO" name="MONEDA_ANTICIPO" required>
                                         <option value="" disabled selected>Seleccione una opción</option>
@@ -84,19 +100,23 @@
                         </div>
                         <div class="col-12 mt-3">
                             <div class="row">
-                                <div class="col-6">
+                                <div class="col-5">
                                     <label class="form-label">Fecha inicio *</label>
                                     <div class="input-group">
                                         <input type="text" class="form-control mydatepicker" placeholder="aaaa-mm-dd" id="FECHA_INICIO_ANTICIPO" name="FECHA_INICIO_ANTICIPO" required>
                                         <span class="input-group-text"><i class="bi bi-calendar-event"></i></span>
                                     </div>
                                 </div>
-                                <div class="col-6">
+                                <div class="col-5">
                                     <label class="form-label">Fecha fin *</label>
                                     <div class="input-group">
                                         <input type="text" class="form-control mydatepicker" placeholder="aaaa-mm-dd" id="FECHA_FIN_ANTICIPO" name="FECHA_FIN_ANTICIPO" required>
                                         <span class="input-group-text"><i class="bi bi-calendar-event"></i></span>
                                     </div>
+                                </div>
+                                <div class="col-2">
+                                    <label class="form-label">Días *</label>
+                                    <input type="text" class="form-control" id="DIAS_SOLICITUD" name="DIAS_SOLICITUD" readonly>
                                 </div>
                             </div>
                         </div>
@@ -107,12 +127,28 @@
                             <div class="col-4 mx-auto  text-center">
                                 <div class="form-group">
                                     <label>Total</label>
-                                    <input type="number" class="form-control floating-input text-center" id="TOTAL_CONCEPTO" name="TOTAL_CONCEPTO" step="0.01"
-                                        value="0.00" readonly>
+                                    <input type="number" class="form-control floating-input text-center" id="TOTAL_CONCEPTO" name="TOTAL_CONCEPTO" step="0.01" value="0.00" readonly>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="row mb-3" id="TASA_DIV" style="display: none;">
+                            <div class="col-8 mx-auto">
+                                <div class="d-flex">
+                                    <div class="form-group w-50 text-center px-2">
+                                        <label>Tasa de cambio</label>
+                                        <input type="number" class="form-control text-center" id="TASA_CAMBIO" name="TASA_CAMBIO" step="0.01" value="0.00">
+                                    </div>
+                                    <div class="form-group w-50 text-center px-2">
+                                        <label>Total pesos</label>
+                                        <input type="number" class="form-control text-center" id="TOTAL_CONVERSION" name="TOTAL_CONVERSION" step="0.01" value="0.00" readonly>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
+
 
                     <div class="mt-3">
                         <label>Observaciones / motivo *</label>
@@ -140,7 +176,7 @@
                             <label class="form-label">Motivo del rechazo </label>
                             <textarea class="form-control" id="MOTIVO_RECHAZO_VOBO_ANTICIPO" name="MOTIVO_RECHAZO_VOBO_ANTICIPO" rows="3" placeholder="Escriba el motivo de rechazo..."></textarea>
                         </div>
-                        
+
                         <div class="col-12 mt-3">
                             <div class="row">
                                 <div class="col-8">

@@ -664,6 +664,9 @@ Route::get('/Tablasolicitudanticipovobo', [solicitudanticipoController::class, '
 Route::get('/solicitudanticipoaprobacion', [solicitudanticipoController::class, 'index2']);
 Route::get('/Tablasolicitudanticipoaprobacion', [solicitudanticipoController::class, 'Tablasolicitudanticipoaprobacion']);
 
+
+Route::get('/generarSolicitudAnticipo/{id}',[solicitudanticipoController::class, 'generarSolicitudAnticipo']);
+
 /// DEPOSITO DE VIATICOS 
 Route::get('/depositoviaticos', function () {return view('RH.RecEmpleados.relacionpagoempleados');});
 Route::get('/getPersonalRelacionPagos',[depositoviaticosController::class, 'getPersonalRelacionPagos']);

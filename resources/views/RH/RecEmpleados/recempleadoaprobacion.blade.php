@@ -393,6 +393,7 @@
                         </div>
                     </div>
                     <div id="RECIBO_ERROR" class="text-danger" style="display:none;">Por favor, sube un archivo PDF</div>
+                    
                 </div>
 
 

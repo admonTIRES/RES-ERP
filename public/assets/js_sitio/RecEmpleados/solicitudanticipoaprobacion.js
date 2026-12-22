@@ -18,9 +18,10 @@ ModalREC.addEventListener('hidden.bs.modal', event => {
     document.getElementById("guardaRECEMPLEADOS").disabled = false;
     document.getElementById('FIRMO_APROBACION_ANTICIPO').value = "0"; 
 
-    
-
     $('#motivo-rechazo-anticipo').hide();
+    $('#TASA_DIV').hide();
+    $('#DIV_FIRMAR_APROBACION').show();
+    $('#SUBIR_DOCUMENTOS_SOLICITUDES').hide();
 
 
 });
@@ -77,7 +78,8 @@ var Tablasolicitudanticipoaprobacion = $("#Tablasolicitudanticipoaprobacion").Da
     { data: 'SOLICITANTE_SALIDA' },    
     { data: 'FECHA_SALIDA' },    
     { data: 'ESTADO_REVISION' }, 
-    { data: 'ESTATUS' },          
+    { data: 'ESTATUS' },         
+    { data: 'DESCARGAR_FORMATOS' },
     { data: 'BTN_EDITAR' },
     { data: 'BTN_VISUALIZAR' },
     
@@ -91,8 +93,9 @@ columnDefs: [
     { targets: 3, title: 'Fecha de solicitud', className: 'all text-center' },
     { targets: 4, title: 'Vo. Bo ', className: 'all text-center' },
     { targets: 5, title: 'Estatus', className: 'all text-center' }, 
-    { targets: 6, title: 'Editar', className: 'all text-center' },
-    { targets: 7, title: 'Visualizar', className: 'all text-center' },
+    { targets: 6, title: 'Descargar formato', className: 'all text-center' }, 
+    { targets: 7, title: 'Editar', className: 'all text-center' },
+    { targets: 8, title: 'Visualizar', className: 'all text-center' },
 
 ]
 
@@ -132,6 +135,8 @@ $("#guardaRECEMPLEADOS").click(function (e) {
                 'TARIFA': $(this).find("input[name='TARIFA']").val(),
                 'CANTIDAD': $(this).find("input[name='CANTIDAD']").val(),
                 'TOTAL': $(this).find("input[name='TOTAL']").val(),
+                'CHECK_VO': $(this).find("select[name='CHECK_VO']").val(),
+                'CHECK_MATERIAL': $(this).find("select[name='CHECK_MATERIAL']").val()
             };
             conceptos.push(concepto);
         });
@@ -322,15 +327,29 @@ $(document).ready(function() {
         $('#DIV_FIRMA_ALMACENISTA').hide();
     } 
 
+    if (row.data().SOLICITUD_TIPO === "1") {
+        $('#TASA_DIV').hide();
+    } else {
+        $('#TASA_DIV').show();
+    }
         
         
-    const hoy = new Date();
-    const yyyy = hoy.getFullYear();
-    const mm = String(hoy.getMonth() + 1).padStart(2, '0');
-    const dd = String(hoy.getDate()).padStart(2, '0');
-    const fechaHoy = `${yyyy}-${mm}-${dd}`;
+     if (row.data().FIRMO_APROBACION_ANTICIPO === "1") {
+            $('#DIV_FIRMAR_APROBACION').hide();
+    } else  {
+        $('#DIV_FIRMAR_APROBACION').show();
 
-    $("#FECHA_APROBACION_ANTICIPO").val(fechaHoy);
+        const hoy = new Date();
+        const yyyy = hoy.getFullYear();
+        const mm = String(hoy.getMonth() + 1).padStart(2, '0');
+        const dd = String(hoy.getDate()).padStart(2, '0');
+        const fechaHoy = `${yyyy}-${mm}-${dd}`;
+
+        $("#FECHA_APROBACION_ANTICIPO").val(fechaHoy);
+    } 
+
+
+
 
     });
 
@@ -419,18 +438,33 @@ $('#Tablasolicitudanticipoaprobacion tbody').on('click', 'td>button.EDITAR', fun
         $('#DIV_FIRMA_ALMACENISTA').hide();
     } 
 
-
+    if (row.data().SOLICITUD_TIPO === "1") {
+        $('#TASA_DIV').hide();
+    } else {
+        $('#TASA_DIV').show();
+    }
+        
 
        
-    const hoy = new Date();
-    const yyyy = hoy.getFullYear();
-    const mm = String(hoy.getMonth() + 1).padStart(2, '0');
-    const dd = String(hoy.getDate()).padStart(2, '0');
-    const fechaHoy = `${yyyy}-${mm}-${dd}`;
+      
+     if (row.data().FIRMO_APROBACION_ANTICIPO === "1") {
+            $('#DIV_FIRMAR_APROBACION').hide();
+    } else  {
+        $('#DIV_FIRMAR_APROBACION').show();
 
-    $("#FECHA_APROBACION_ANTICIPO").val(fechaHoy);
+        const hoy = new Date();
+        const yyyy = hoy.getFullYear();
+        const mm = String(hoy.getMonth() + 1).padStart(2, '0');
+        const dd = String(hoy.getDate()).padStart(2, '0');
+        const fechaHoy = `${yyyy}-${mm}-${dd}`;
+
+        $("#FECHA_APROBACION_ANTICIPO").val(fechaHoy);
+    } 
+
+
 
 });
+
 
 
 
@@ -447,87 +481,355 @@ function cargarConceptosDesdeJSON(conceptosJson) {
 
     try {
 
-        const conceptos = JSON.parse(conceptosJson || "[]");
+        const conceptos = typeof conceptosJson === "string"
+            ? JSON.parse(conceptosJson || "[]")
+            : (conceptosJson || []);
+
+        // =====================================================
+        // SELECT GENERAL DE APROBACION
+        // =====================================================
+
+        const filtrosDiv = document.createElement('div');
+
+        filtrosDiv.classList.add(
+            'row',
+            'mb-3',
+            'justify-content-center'
+        );
+
+        filtrosDiv.innerHTML = `
+            <div class="col-3 text-center">
+                <label class="form-label fw-bold">Aprobación</label>
+                <select class="form-select" id="filtroAprobacionConceptos">
+                    <option value=""></option>
+                    <option value="SI">Sí</option>
+                    <option value="NO">No</option>
+                </select>
+            </div>
+        `;
+
+        contenedorConceptos.appendChild(filtrosDiv);
+
+        const filtroAprobacion = filtrosDiv.querySelector(
+            '#filtroAprobacionConceptos'
+        );
+
+        // APLICAR APROBACION A TODOS LOS CONCEPTOS
+
+       filtroAprobacion.addEventListener('change', function () {
+
+            const valorSeleccionado = this.value;
+
+            contenedorConceptos.querySelectorAll('.concepto-item').forEach(item => {
+
+                const selectAprobado = item.querySelector(
+                    'select[name="CHECK_MATERIAL"]'
+                );
+
+                if (selectAprobado) {
+
+                    selectAprobado.value = valorSeleccionado;
+                }
+
+                actualizarColorConcepto(item);
+
+            });
+
+            calcularTotalGeneral();
+
+        });
+
+        // =====================================================
+        // FUNCIONES DE CALCULO
+        // =====================================================
 
         function convertirCentavos(valor) {
 
             const partes = String(valor || "0").split(".");
             const enteros = Number(partes[0]) || 0;
-            const decimales = Number((partes[1] || "").padEnd(2, "0").slice(0, 2));
+
+            const decimales = Number(
+                (partes[1] || "").padEnd(2, "0").slice(0, 2)
+            );
+
             return (enteros * 100) + decimales;
         }
 
         function formatoImporte(centavos) {
 
             const enteros = Math.trunc(centavos / 100);
-            const decimales = String(centavos % 100).padStart(2, "0");
+
+            const decimales = String(
+                centavos % 100
+            ).padStart(2, "0");
 
             return `${enteros}.${decimales}`;
         }
 
+        function obtenerTarifaConcepto(conceptoSeleccionado) {
+
+            if (!conceptoSeleccionado) {
+
+                return null;
+
+            }
+
+            switch (String(conceptoSeleccionado.CUAL_APLICA)) {
+
+                case "1":
+                    return conceptoSeleccionado.TARIFA_DIARIA_NACIONAL;
+
+                case "2":
+                    return conceptoSeleccionado.TARIFA_DIARIA_INTERNACIONAL;
+
+                case "3":
+                    return conceptoSeleccionado.TARIFA_DIARIA_DESAYUNO;
+
+                default:
+                    return null;
+            }
+        }
+
         function tieneTarifaDefinida(valor) {
 
-            return (valor !== null && valor !== undefined && String(valor).trim() !== "" && Number.isFinite(Number(valor)) && Number(valor) >= 0);
-
+            return (
+                valor !== null &&
+                valor !== undefined &&
+                String(valor).trim() !== "" &&
+                Number.isFinite(Number(valor)) &&
+                Number(valor) >= 0
+            );
         }
+
+    
+
+        function obtenerEstadoConcepto(item) {
+
+            const selectAprobado = item.querySelector('select[name="CHECK_MATERIAL"]');
+            const selectVoBo = item.querySelector('select[name="CHECK_VO"]');
+            const aprobado = selectAprobado ? selectAprobado.value: '';
+            const voBo = selectVoBo ? selectVoBo.value : '';
+
+
+            if (aprobado === 'SI') {
+
+                return 'SI';
+
+            }
+
+            if (aprobado === 'NO') {
+
+                return 'NO';
+
+            }
+            return voBo;
+        }
+
+
+        function actualizarColorConcepto(item) {
+
+            const estado = obtenerEstadoConcepto(item);
+
+            item.classList.remove(
+                'bg-verde-suave',
+                'bg-rojo-suave'
+            );
+
+            if (estado === 'SI') {
+
+                item.classList.add('bg-verde-suave');
+
+            } else if (estado === 'NO') {
+
+                item.classList.add('bg-rojo-suave');
+
+            }
+        }
+
+
 
         function calcularTotalGeneral() {
 
             let totalGeneral = 0;
 
-            contenedorConceptos.querySelectorAll('.total').forEach(input => {
+            contenedorConceptos.querySelectorAll('.concepto-item').forEach(item => {
 
-                totalGeneral += convertirCentavos(input.value);
+                const inputTotal = item.querySelector('.total');
+
+                const estado = obtenerEstadoConcepto(item);
+
+                // NO SUMAR CONCEPTOS RECHAZADOS
+
+                if (estado === 'NO') {
+
+                    return;
+                }
+
+                // SUMAR CONCEPTOS APROBADOS O PENDIENTES
+
+                if (inputTotal) {
+
+                    totalGeneral += convertirCentavos(inputTotal.value);
+                }
 
             });
 
+            // ACTUALIZAR TOTAL GENERAL
+
             inputTotalGeneral.value = formatoImporte(totalGeneral);
+
+            // ACTUALIZAR TOTAL DE CONVERSION EN PESOS
+
+            calcularTotalConversion();
         }
+
+        // =====================================================
+        // CARGAR CONCEPTOS GUARDADOS
+        // =====================================================
 
         conceptos.forEach(concepto => {
 
-            const conceptoGuardado = viatico.find(item => String(item.ID_CATALOGO_VIATICO) === String(concepto.CONCEPTO));
-            const tarifaReadonly = conceptoGuardado && tieneTarifaDefinida(conceptoGuardado.TARIFA_DEFINIDA);
+            const conceptoGuardado = viatico.find(item =>
+                String(item.ID_CATALOGO_VIATICO) === String(concepto.CONCEPTO)
+            );
+
+            const tarifaCatalogo = obtenerTarifaConcepto(conceptoGuardado);
+
+            const tarifaReadonly = tieneTarifaDefinida(tarifaCatalogo);
+
             const divMaterial = document.createElement('div');
 
-            divMaterial.classList.add('row', 'concepto-item', 'mt-1');
+            divMaterial.classList.add(
+                'row',
+                'concepto-item',
+                'mt-2',
+                'p-3',
+                'rounded',
+                'color-vo'
+            );
 
             divMaterial.innerHTML = `
+
+                <div class="col-1 mt-2">
+                    <label class="form-label">Aprobado</label>
+
+                    <select class="form-select check-aprobado-select" name="CHECK_MATERIAL" required>
+
+                        <option value=""></option>
+
+                        <option value="SI" ${concepto.CHECK_MATERIAL === 'SI' ? 'selected' : ''}>
+                            Sí
+                        </option>
+
+                        <option value="NO" ${concepto.CHECK_MATERIAL === 'NO' ? 'selected' : ''}>
+                            No
+                        </option>
+
+                    </select>
+                </div>
+
                 <div class="col-1 mt-2">
                     <label class="form-label">N°</label>
-                    <input type="text" class="form-control" name="NUMERO_CONCEPTO" value="${contadorConceptos}" readonly>
+
+                    <input type="text"
+                        class="form-control"
+                        name="NUMERO_CONCEPTO"
+                        value="${contadorConceptos}"
+                        readonly>
                 </div>
+
                 <div class="col-4 mt-2">
                     <label class="form-label">Concepto *</label>
-                    <select class="form-control select-concepto" name="CONCEPTO" required>
+
+                    <select class="form-control select-concepto"
+                        name="CONCEPTO"
+                        required>
+
                         <option value="" disabled ${!conceptoGuardado ? "selected" : ""}>
                             Seleccione una opción
                         </option>
+
                         ${viatico.map(item => `
+
                             <option value="${escapeHtml(String(item.ID_CATALOGO_VIATICO))}"
                                 ${String(item.ID_CATALOGO_VIATICO) === String(concepto.CONCEPTO) ? "selected" : ""}>
+
                                 ${escapeHtml(item.NOMBRE_CONCEPTO)}
+
                             </option>
+
                         `).join('')}
+
                     </select>
                 </div>
-                <div class="col-2 mt-2">
+
+                <div class="col-1 mt-2">
                     <label class="form-label">Tarifa *</label>
-                    <input type="number" class="form-control tarifa" name="TARIFA" value="${formatoImporte(convertirCentavos(concepto.TARIFA))}" min="0" step="0.01" ${tarifaReadonly ? "readonly" : ""}
+
+                    <input type="number"
+                        class="form-control tarifa"
+                        name="TARIFA"
+                        value="${formatoImporte(convertirCentavos(concepto.TARIFA))}"
+                        min="0"
+                        step="0.01"
+                        ${tarifaReadonly ? "readonly" : ""}
                         required>
                 </div>
-                <div class="col-2 mt-2">
-                    <label class="form-label">Cantidad *</label>
-                    <input type="number" class="form-control cantidad" name="CANTIDAD" value="${Number(concepto.CANTIDAD) || 0}" min="1" step="1" required>
+
+                <div class="col-1 mt-2">
+                    <label class="form-label">Cantidad</label>
+
+                    <input type="number"
+                        class="form-control cantidad"
+                        name="CANTIDAD"
+                        value="${Number(concepto.CANTIDAD) || 0}"
+                        min="1"
+                        step="1"
+                        readonly
+                        required>
                 </div>
+
                 <div class="col-2 mt-2">
                     <label class="form-label">Total</label>
-                    <input type="number" class="form-control total" name="TOTAL" value="${formatoImporte(convertirCentavos(concepto.TOTAL))}" step="0.01" readonly required>
+
+                    <input type="number"
+                        class="form-control total"
+                        name="TOTAL"
+                        value="${formatoImporte(convertirCentavos(concepto.TOTAL))}"
+                        step="0.01"
+                        readonly
+                        required>
                 </div>
+
+                <div class="col-1 mt-2">
+                    <label class="form-label">Vo. Bo.</label>
+
+                    <select class="form-select check-vo-select"
+                        name="CHECK_VO"
+                        disabled>
+
+                        <option value=""></option>
+
+                        <option value="SI" ${concepto.CHECK_VO === 'SI' ? 'selected' : ''}>
+                            Sí
+                        </option>
+
+                        <option value="NO" ${concepto.CHECK_VO === 'NO' ? 'selected' : ''}>
+                            No
+                        </option>
+
+                    </select>
+                </div>
+
                 <div class="col-1 mt-3">
                     <br>
-                    <button type="button" class="btn btn-danger botonEliminarMaterial" title="Eliminar">
+
+                    <button type="button"
+                        class="btn btn-danger botonEliminarMaterial"
+                        title="Eliminar">
+
                         <i class="bi bi-trash"></i>
+
                     </button>
                 </div>
             `;
@@ -541,10 +843,47 @@ function cargarConceptosDesdeJSON(conceptosJson) {
             const inputCantidad = divMaterial.querySelector('.cantidad');
             const inputTotal = divMaterial.querySelector('.total');
 
+           const selectAprobado = divMaterial.querySelector(
+                '.check-aprobado-select'
+            );
+
+           
+
+            actualizarColorConcepto(divMaterial);
+
+
+            selectAprobado.addEventListener('change', function () {
+
+                actualizarColorConcepto(divMaterial);
+
+                calcularTotalGeneral();
+
+            });
+            
+
+            actualizarColorConcepto(divMaterial);
+
+         
+
+            selectAprobado.addEventListener('change', function () {
+
+                actualizarColorConcepto(divMaterial);
+
+                calcularTotalGeneral();
+
+            });
+
+            // =====================================================
+            // CALCULAR TOTAL INDIVIDUAL
+            // =====================================================
+
             function calcularTotal() {
 
                 const tarifa = convertirCentavos(inputTarifa.value);
-                const cantidad = Math.trunc(Number(inputCantidad.value) || 0);
+
+                const cantidad = Math.trunc(
+                    Number(inputCantidad.value) || 0
+                );
 
                 const total = tarifa * cantidad;
 
@@ -553,20 +892,31 @@ function cargarConceptosDesdeJSON(conceptosJson) {
                 calcularTotalGeneral();
             }
 
+            // =====================================================
+            // CAMBIAR CONCEPTO Y TARIFA
+            // =====================================================
+
             selectConcepto.addEventListener('change', function () {
 
-                const conceptoSeleccionado = viatico.find(item => String(item.ID_CATALOGO_VIATICO) === String(this.value));
+                const conceptoSeleccionado = viatico.find(item =>
+                    String(item.ID_CATALOGO_VIATICO) === String(this.value)
+                );
 
                 inputTarifa.value = "";
                 inputTarifa.readOnly = false;
 
                 if (conceptoSeleccionado) {
 
-                    const tarifaDefinida = conceptoSeleccionado.TARIFA_DEFINIDA;
+                    const tarifaDefinida = obtenerTarifaConcepto(
+                        conceptoSeleccionado
+                    );
 
                     if (tieneTarifaDefinida(tarifaDefinida)) {
 
-                        inputTarifa.value = formatoImporte(convertirCentavos(tarifaDefinida));
+                        inputTarifa.value = formatoImporte(
+                            convertirCentavos(tarifaDefinida)
+                        );
+
                         inputTarifa.readOnly = true;
 
                     } else {
@@ -575,7 +925,6 @@ function cargarConceptosDesdeJSON(conceptosJson) {
                         inputTarifa.readOnly = false;
 
                     }
-
                 }
 
                 calcularTotal();
@@ -583,9 +932,16 @@ function cargarConceptosDesdeJSON(conceptosJson) {
             });
 
             inputTarifa.addEventListener('input', calcularTotal);
+
             inputCantidad.addEventListener('input', calcularTotal);
 
-            const botonEliminar = divMaterial.querySelector('.botonEliminarMaterial');
+            // =====================================================
+            // ELIMINAR CONCEPTO
+            // =====================================================
+
+            const botonEliminar = divMaterial.querySelector(
+                '.botonEliminarMaterial'
+            );
 
             botonEliminar.addEventListener('click', function () {
 
@@ -595,7 +951,9 @@ function cargarConceptosDesdeJSON(conceptosJson) {
 
                 calcularTotalGeneral();
 
-                if (contenedorConceptos.querySelectorAll('.concepto-item').length === 0) {
+                if (
+                    contenedorConceptos.querySelectorAll('.concepto-item').length === 0
+                ) {
 
                     btnGuardar.disabled = true;
 
@@ -603,20 +961,22 @@ function cargarConceptosDesdeJSON(conceptosJson) {
 
             });
 
+            calcularTotal();
+
         });
 
         actualizarNumerosOrdenConcepto();
 
         calcularTotalGeneral();
 
-        btnGuardar.disabled = contenedorConceptos.querySelectorAll('.concepto-item').length === 0;
+        btnGuardar.disabled =
+            contenedorConceptos.querySelectorAll('.concepto-item').length === 0;
 
     } catch (e) {
 
         console.error('Error al cargar CONCEPTOS_JSON:', e);
 
     }
-
 }
 
 
@@ -695,4 +1055,78 @@ document.addEventListener("DOMContentLoaded", function () {
         inputFirmo.value = "1";
         inputFirmadoPor.value = usuarioNombre + " el " + fechaSalida + " a las " + horaCompleta;
     });
+});
+
+
+
+function calcularTotalConversion() {
+
+    const tasaCambio = parseFloat($('#TASA_CAMBIO').val()) || 0;
+
+    const totalConcepto = parseFloat($('#TOTAL_CONCEPTO').val()) || 0;
+
+    const totalConversion = tasaCambio * totalConcepto;
+
+    $('#TOTAL_CONVERSION').val(totalConversion.toFixed(2));
+}
+
+$(document).on('input change', '#TASA_CAMBIO', function () {
+
+    calcularTotalConversion();
+
+});
+
+
+
+
+/// SUBIR DOCUMENTO
+
+document.addEventListener('DOMContentLoaded', function() {
+    var archivorecibo = document.getElementById('SOLICITUD_ANTICIPO_PDF');
+    var quitarecibo = document.getElementById('quitar_recibo');
+    var errorecibo = document.getElementById('RECIBO_ERROR');
+
+    if (archivorecibo) {
+        archivorecibo.addEventListener('change', function() {
+            var archivo = this.files[0];
+            if (archivo && archivo.type === 'application/pdf') {
+                if (errorecibo) errorecibo.style.display = 'none';
+                if (quitarecibo) quitarecibo.style.display = 'block';
+            } else {
+                if (errorecibo) errorecibo.style.display = 'block';
+                this.value = '';
+                if (quitarecibo) quitarecibo.style.display = 'none';
+            }
+        });
+        quitarecibo.addEventListener('click', function() {
+            archivorecibo.value = ''; 
+            quitarecibo.style.display = 'none'; 
+            if (errorecibo) errorecibo.style.display = 'none'; 
+        });
+    }
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+    const selectSubir = document.getElementById('SUBIR_SOLICITUD_PDF');
+    const divDocumento = document.getElementById('SUBIR_DOCUMENTOS_SOLICITUDES');
+
+    selectSubir.addEventListener('change', function () {
+        if (this.value === 'Sí') {
+            divDocumento.style.display = 'block';
+        } else {
+            divDocumento.style.display = 'none';
+        }
+    });
+});
+
+
+
+$(document).on('click', '.pdf-button', function () {
+
+    const id = $(this).data('id');
+    const tipo = String($(this).data('tipo'));
+
+    if (tipo === "4") {
+        window.open('/generarSolicitudAnticipo/' + id,'_blank');
+    }
 });

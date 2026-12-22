@@ -18,6 +18,8 @@ ModalREC.addEventListener('hidden.bs.modal', event => {
     document.getElementById("guardaRECEMPLEADOS").disabled = false;
     document.getElementById('FIRMO_VOBO_ANTICIPO').value = "0"; 
 
+    $('#TASA_DIV').hide();
+
     
 
 });
@@ -129,6 +131,8 @@ $("#guardaRECEMPLEADOS").click(function (e) {
                 'TARIFA': $(this).find("input[name='TARIFA']").val(),
                 'CANTIDAD': $(this).find("input[name='CANTIDAD']").val(),
                 'TOTAL': $(this).find("input[name='TOTAL']").val(),
+                'CHECK_VO': $(this).find("select[name='CHECK_VO']").val(),
+                'CHECK_MATERIAL': $(this).find("select[name='CHECK_MATERIAL']").val()
             };
             conceptos.push(concepto);
         });
@@ -319,7 +323,11 @@ $(document).ready(function() {
         $('#DIV_FIRMA_ALMACENISTA').hide();
     } 
 
-        
+    if (row.data().SOLICITUD_TIPO === "1") {
+        $('#TASA_DIV').hide();
+    } else {
+        $('#TASA_DIV').show();
+    }
         
     const hoy = new Date();
     const yyyy = hoy.getFullYear();
@@ -416,7 +424,11 @@ $('#Tablasolicitudanticipovobo tbody').on('click', 'td>button.EDITAR', function 
         $('#DIV_FIRMA_ALMACENISTA').hide();
     } 
 
-
+    if (row.data().SOLICITUD_TIPO === "1") {
+        $('#TASA_DIV').hide();
+    } else {
+        $('#TASA_DIV').show();
+    }
 
     const hoy = new Date();
     const yyyy = hoy.getFullYear();
@@ -427,6 +439,9 @@ $('#Tablasolicitudanticipovobo tbody').on('click', 'td>button.EDITAR', function 
     $("#FECHA_VO_BO_ANTICIPO").val(fechaHoy);
 
 });
+
+
+
 
 
 
@@ -443,87 +458,325 @@ function cargarConceptosDesdeJSON(conceptosJson) {
 
     try {
 
-        const conceptos = JSON.parse(conceptosJson || "[]");
+        const conceptos = typeof conceptosJson === "string"
+            ? JSON.parse(conceptosJson || "[]")
+            : (conceptosJson || []);
+
+        // =====================================================
+        // SELECT GENERAL DE VO. BO.
+        // =====================================================
+
+        const filtrosDiv = document.createElement('div');
+
+        filtrosDiv.classList.add(
+            'row',
+            'mb-3',
+            'justify-content-center'
+        );
+
+        filtrosDiv.innerHTML = `
+            <div class="col-3 text-center">
+                <label class="form-label fw-bold">Vo. Bo.</label>
+                <select class="form-select" id="filtroVoBoConceptos">
+                    <option value=""></option>
+                    <option value="SI">Sí</option>
+                    <option value="NO">No</option>
+                </select>
+            </div>
+        `;
+
+        contenedorConceptos.appendChild(filtrosDiv);
+
+        const filtroVoBo = filtrosDiv.querySelector('#filtroVoBoConceptos');
+
+        // APLICAR VO. BO. A TODOS LOS CONCEPTOS
+
+        filtroVoBo.addEventListener('change', function () {
+
+            const valorSeleccionado = this.value;
+
+            const selectsVoBo = contenedorConceptos.querySelectorAll(
+                'select[name="CHECK_VO"]'
+            );
+
+            selectsVoBo.forEach(select => {
+
+                select.value = valorSeleccionado;
+
+                const contenedorColor = select.closest('.color-vo');
+
+                if (contenedorColor) {
+
+                    contenedorColor.classList.remove(
+                        'bg-verde-suave',
+                        'bg-rojo-suave'
+                    );
+
+                    if (valorSeleccionado === 'SI') {
+
+                        contenedorColor.classList.add('bg-verde-suave');
+
+                    } else if (valorSeleccionado === 'NO') {
+
+                        contenedorColor.classList.add('bg-rojo-suave');
+
+                    }
+                }
+
+            });
+
+            // RECALCULAR TOTAL GENERAL
+
+            calcularTotalGeneral();
+
+        });
+
+        // =====================================================
+        // FUNCIONES DE CALCULO
+        // =====================================================
 
         function convertirCentavos(valor) {
 
             const partes = String(valor || "0").split(".");
             const enteros = Number(partes[0]) || 0;
-            const decimales = Number((partes[1] || "").padEnd(2, "0").slice(0, 2));
+
+            const decimales = Number(
+                (partes[1] || "").padEnd(2, "0").slice(0, 2)
+            );
+
             return (enteros * 100) + decimales;
         }
 
         function formatoImporte(centavos) {
 
             const enteros = Math.trunc(centavos / 100);
-            const decimales = String(centavos % 100).padStart(2, "0");
+
+            const decimales = String(
+                centavos % 100
+            ).padStart(2, "0");
 
             return `${enteros}.${decimales}`;
         }
 
-        function tieneTarifaDefinida(valor) {
+        function obtenerTarifaConcepto(conceptoSeleccionado) {
 
-            return (valor !== null && valor !== undefined && String(valor).trim() !== "" && Number.isFinite(Number(valor)) && Number(valor) >= 0);
+            if (!conceptoSeleccionado) {
 
+                return null;
+
+            }
+
+            switch (String(conceptoSeleccionado.CUAL_APLICA)) {
+
+                case "1":
+                    return conceptoSeleccionado.TARIFA_DIARIA_NACIONAL;
+
+                case "2":
+                    return conceptoSeleccionado.TARIFA_DIARIA_INTERNACIONAL;
+
+                case "3":
+                    return conceptoSeleccionado.TARIFA_DIARIA_DESAYUNO;
+
+                default:
+                    return null;
+            }
         }
 
-        function calcularTotalGeneral() {
+        function tieneTarifaDefinida(valor) {
+
+            return (
+                valor !== null &&
+                valor !== undefined &&
+                String(valor).trim() !== "" &&
+                Number.isFinite(Number(valor)) &&
+                Number(valor) >= 0
+            );
+        }
+
+        // =====================================================
+        // CALCULAR TOTAL GENERAL SIN CONCEPTOS RECHAZADOS
+        // =====================================================
+
+       function calcularTotalGeneral() {
 
             let totalGeneral = 0;
 
-            contenedorConceptos.querySelectorAll('.total').forEach(input => {
+            contenedorConceptos.querySelectorAll('.concepto-item').forEach(item => {
 
-                totalGeneral += convertirCentavos(input.value);
+                const inputTotal = item.querySelector('.total');
+
+                const selectVoBo = item.querySelector(
+                    'select[name="CHECK_VO"]'
+                );
+
+                // NO SUMAR CONCEPTOS RECHAZADOS
+                if (selectVoBo && selectVoBo.value === 'NO') {
+                    return;
+                }
+
+                // SUMAR CONCEPTOS CON SI O SIN VO. BO.
+                if (inputTotal) {
+                    totalGeneral += convertirCentavos(inputTotal.value);
+                }
 
             });
 
+            // ACTUALIZAR TOTAL GENERAL
             inputTotalGeneral.value = formatoImporte(totalGeneral);
+
+            // ACTUALIZAR CONVERSIÓN EN PESOS
+            calcularTotalConversion();
         }
+
+        // =====================================================
+        // CARGAR CONCEPTOS GUARDADOS
+        // =====================================================
 
         conceptos.forEach(concepto => {
 
-            const conceptoGuardado = viatico.find(item => String(item.ID_CATALOGO_VIATICO) === String(concepto.CONCEPTO));
-            const tarifaReadonly = conceptoGuardado && tieneTarifaDefinida(conceptoGuardado.TARIFA_DEFINIDA);
+            const conceptoGuardado = viatico.find(item =>
+                String(item.ID_CATALOGO_VIATICO) === String(concepto.CONCEPTO)
+            );
+
+            const tarifaCatalogo = obtenerTarifaConcepto(conceptoGuardado);
+
+            const tarifaReadonly = tieneTarifaDefinida(tarifaCatalogo);
+
             const divMaterial = document.createElement('div');
 
-            divMaterial.classList.add('row', 'concepto-item', 'mt-1');
+            divMaterial.classList.add(
+                'row',
+                'concepto-item',
+                'mt-2',
+                'p-3',
+                'rounded',
+                'color-vo'
+            );
+
+            // COLOR SEGUN EL ESTADO GUARDADO
+
+            if (
+                concepto.CHECK_VO === 'SI' &&
+                concepto.CHECK_MATERIAL !== 'NO'
+            ) {
+
+                divMaterial.classList.add('bg-verde-suave');
+
+            } else if (
+                concepto.CHECK_VO === 'NO' ||
+                (
+                    concepto.CHECK_VO === 'SI' &&
+                    concepto.CHECK_MATERIAL === 'NO'
+                )
+            ) {
+
+                divMaterial.classList.add('bg-rojo-suave');
+
+            }
 
             divMaterial.innerHTML = `
+
+                <div class="col-1 mt-2">
+                    <label class="form-label">Aprobado</label>
+
+                    <select class="form-select" name="CHECK_MATERIAL" disabled>
+                        <option value=""></option>
+                        <option value="SI" ${concepto.CHECK_MATERIAL === 'SI' ? 'selected' : ''}>Sí</option>
+                        <option value="NO" ${concepto.CHECK_MATERIAL === 'NO' ? 'selected' : ''}>No</option>
+                    </select>
+                </div>
+
                 <div class="col-1 mt-2">
                     <label class="form-label">N°</label>
-                    <input type="text" class="form-control" name="NUMERO_CONCEPTO" value="${contadorConceptos}" readonly>
+
+                    <input type="text"
+                        class="form-control"
+                        name="NUMERO_CONCEPTO"
+                        value="${contadorConceptos}"
+                        readonly>
                 </div>
+
                 <div class="col-4 mt-2">
                     <label class="form-label">Concepto *</label>
-                    <select class="form-control select-concepto" name="CONCEPTO" required>
+
+                    <select class="form-control select-concepto"
+                        name="CONCEPTO"
+                        required>
+
                         <option value="" disabled ${!conceptoGuardado ? "selected" : ""}>
                             Seleccione una opción
                         </option>
+
                         ${viatico.map(item => `
+
                             <option value="${escapeHtml(String(item.ID_CATALOGO_VIATICO))}"
                                 ${String(item.ID_CATALOGO_VIATICO) === String(concepto.CONCEPTO) ? "selected" : ""}>
+
                                 ${escapeHtml(item.NOMBRE_CONCEPTO)}
+
                             </option>
+
                         `).join('')}
+
                     </select>
                 </div>
-                <div class="col-2 mt-2">
+
+                <div class="col-1 mt-2">
                     <label class="form-label">Tarifa *</label>
-                    <input type="number" class="form-control tarifa" name="TARIFA" value="${formatoImporte(convertirCentavos(concepto.TARIFA))}" min="0" step="0.01" ${tarifaReadonly ? "readonly" : ""}
+
+                    <input type="number"
+                        class="form-control tarifa"
+                        name="TARIFA"
+                        value="${formatoImporte(convertirCentavos(concepto.TARIFA))}"
+                        min="0"
+                        step="0.01"
+                        ${tarifaReadonly ? "readonly" : ""}
                         required>
                 </div>
-                <div class="col-2 mt-2">
-                    <label class="form-label">Cantidad *</label>
-                    <input type="number" class="form-control cantidad" name="CANTIDAD" value="${Number(concepto.CANTIDAD) || 0}" min="1" step="1" required>
+
+                <div class="col-1 mt-2">
+                    <label class="form-label">Cantidad</label>
+
+                    <input type="number"
+                        class="form-control cantidad"
+                        name="CANTIDAD"
+                        value="${Number(concepto.CANTIDAD) || 0}"
+                        min="1"
+                        step="1"
+                        readonly
+                        required>
                 </div>
+
                 <div class="col-2 mt-2">
                     <label class="form-label">Total</label>
-                    <input type="number" class="form-control total" name="TOTAL" value="${formatoImporte(convertirCentavos(concepto.TOTAL))}" step="0.01" readonly required>
+
+                    <input type="number"
+                        class="form-control total"
+                        name="TOTAL"
+                        value="${formatoImporte(convertirCentavos(concepto.TOTAL))}"
+                        step="0.01"
+                        readonly
+                        required>
                 </div>
+
+                <div class="col-1 mt-2">
+                    <label class="form-label">Vo. Bo.</label>
+                    <select class="form-select check-vo-select" name="CHECK_VO" required>
+                        <option value=""></option>
+                        <option value="SI" ${concepto.CHECK_VO === 'SI' ? 'selected' : ''}>Sí</option>
+                        <option value="NO" ${concepto.CHECK_VO === 'NO' ? 'selected' : ''}>No</option>
+                    </select>
+                </div>
+
                 <div class="col-1 mt-3">
                     <br>
-                    <button type="button" class="btn btn-danger botonEliminarMaterial" title="Eliminar">
+
+                    <button type="button"
+                        class="btn btn-danger botonEliminarMaterial"
+                        title="Eliminar">
+
                         <i class="bi bi-trash"></i>
+
                     </button>
                 </div>
             `;
@@ -536,11 +789,46 @@ function cargarConceptosDesdeJSON(conceptosJson) {
             const inputTarifa = divMaterial.querySelector('.tarifa');
             const inputCantidad = divMaterial.querySelector('.cantidad');
             const inputTotal = divMaterial.querySelector('.total');
+            const selectVoBo = divMaterial.querySelector('.check-vo-select');
+
+            // =====================================================
+            // CAMBIAR COLOR Y RECALCULAR TOTAL GENERAL
+            // =====================================================
+
+            selectVoBo.addEventListener('change', function () {
+
+                divMaterial.classList.remove(
+                    'bg-verde-suave',
+                    'bg-rojo-suave'
+                );
+
+                if (this.value === 'SI') {
+
+                    divMaterial.classList.add('bg-verde-suave');
+
+                } else if (this.value === 'NO') {
+
+                    divMaterial.classList.add('bg-rojo-suave');
+
+                }
+
+                // RECALCULAR TOTAL GENERAL AL CAMBIAR VO. BO.
+
+                calcularTotalGeneral();
+
+            });
+
+            // =====================================================
+            // CALCULAR TOTAL INDIVIDUAL DEL CONCEPTO
+            // =====================================================
 
             function calcularTotal() {
 
                 const tarifa = convertirCentavos(inputTarifa.value);
-                const cantidad = Math.trunc(Number(inputCantidad.value) || 0);
+
+                const cantidad = Math.trunc(
+                    Number(inputCantidad.value) || 0
+                );
 
                 const total = tarifa * cantidad;
 
@@ -549,20 +837,31 @@ function cargarConceptosDesdeJSON(conceptosJson) {
                 calcularTotalGeneral();
             }
 
+            // =====================================================
+            // CAMBIAR CONCEPTO Y TARIFA
+            // =====================================================
+
             selectConcepto.addEventListener('change', function () {
 
-                const conceptoSeleccionado = viatico.find(item => String(item.ID_CATALOGO_VIATICO) === String(this.value));
+                const conceptoSeleccionado = viatico.find(item =>
+                    String(item.ID_CATALOGO_VIATICO) === String(this.value)
+                );
 
                 inputTarifa.value = "";
                 inputTarifa.readOnly = false;
 
                 if (conceptoSeleccionado) {
 
-                    const tarifaDefinida = conceptoSeleccionado.TARIFA_DEFINIDA;
+                    const tarifaDefinida = obtenerTarifaConcepto(
+                        conceptoSeleccionado
+                    );
 
                     if (tieneTarifaDefinida(tarifaDefinida)) {
 
-                        inputTarifa.value = formatoImporte(convertirCentavos(tarifaDefinida));
+                        inputTarifa.value = formatoImporte(
+                            convertirCentavos(tarifaDefinida)
+                        );
+
                         inputTarifa.readOnly = true;
 
                     } else {
@@ -571,7 +870,6 @@ function cargarConceptosDesdeJSON(conceptosJson) {
                         inputTarifa.readOnly = false;
 
                     }
-
                 }
 
                 calcularTotal();
@@ -579,9 +877,16 @@ function cargarConceptosDesdeJSON(conceptosJson) {
             });
 
             inputTarifa.addEventListener('input', calcularTotal);
+
             inputCantidad.addEventListener('input', calcularTotal);
 
-            const botonEliminar = divMaterial.querySelector('.botonEliminarMaterial');
+            // =====================================================
+            // ELIMINAR CONCEPTO
+            // =====================================================
+
+            const botonEliminar = divMaterial.querySelector(
+                '.botonEliminarMaterial'
+            );
 
             botonEliminar.addEventListener('click', function () {
 
@@ -591,7 +896,9 @@ function cargarConceptosDesdeJSON(conceptosJson) {
 
                 calcularTotalGeneral();
 
-                if (contenedorConceptos.querySelectorAll('.concepto-item').length === 0) {
+                if (
+                    contenedorConceptos.querySelectorAll('.concepto-item').length === 0
+                ) {
 
                     btnGuardar.disabled = true;
 
@@ -599,21 +906,24 @@ function cargarConceptosDesdeJSON(conceptosJson) {
 
             });
 
+            calcularTotal();
+
         });
 
         actualizarNumerosOrdenConcepto();
 
         calcularTotalGeneral();
 
-        btnGuardar.disabled = contenedorConceptos.querySelectorAll('.concepto-item').length === 0;
+        btnGuardar.disabled =
+            contenedorConceptos.querySelectorAll('.concepto-item').length === 0;
 
     } catch (e) {
 
         console.error('Error al cargar CONCEPTOS_JSON:', e);
 
     }
-
 }
+
 
 
 
@@ -695,3 +1005,22 @@ document.addEventListener("DOMContentLoaded", function () {
         inputFirmadoPor.value = usuarioNombre + " el " + fechaSalida + " a las " + horaCompleta;
     });
 });
+
+
+
+function calcularTotalConversion() {
+
+    const tasaCambio = parseFloat($('#TASA_CAMBIO').val()) || 0;
+    const totalConcepto = parseFloat($('#TOTAL_CONCEPTO').val()) || 0;
+
+    const totalConversion = tasaCambio * totalConcepto;
+
+    $('#TOTAL_CONVERSION').val(totalConversion.toFixed(2));
+}
+
+$(document).on('input change', '#TASA_CAMBIO', function () {
+
+    calcularTotalConversion();
+
+});
+
