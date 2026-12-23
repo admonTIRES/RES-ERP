@@ -574,23 +574,14 @@
 <div class="modal fade" id="modalcomprobacion" tabindex="-1" role="dialog">
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
-
-            <form method="post" enctype="multipart/form-data"
-                id="formulariocomprobacion"
-                style="background-color: #ffffff;">
-
+            <form method="post" enctype="multipart/form-data" id="formulariocomprobacion" style="background-color: #ffffff;">
                 <div class="modal-header bg-white text-dark">
-
                     <h5 class="modal-title">Nueva comprobación</h5>
-
                     <button type="button" class="btn-close"
                         data-bs-dismiss="modal" aria-label="Close">
                     </button>
-
                 </div>
-
                 <div class="modal-body">
-
                     {!! csrf_field() !!}
                     <div class="row">
                         <div class="col-4">

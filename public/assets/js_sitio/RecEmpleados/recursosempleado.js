@@ -1682,13 +1682,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
 //// COMPROBACION
 
-
-
-
 const Modalcomprobacion    = document.getElementById('modalcomprobacion')
 Modalcomprobacion.addEventListener('hidden.bs.modal', event => {
-    
-    
+       
     ID_COMPROBACION_GASTOS = 0
     document.getElementById('formulariocomprobacion').reset();
     limpiarItemsComprobacion();
@@ -1700,49 +1696,30 @@ Modalcomprobacion.addEventListener('hidden.bs.modal', event => {
     $('#modalcomprobacion .modal-title').text('Nueva comprobación');
 
     document.querySelector('.comprobaciondiv').innerHTML = '';
-
 })
-
-
-
-
-
 
 $('#NUEVA_COMPROBACION').on('click', function () {
 
     if (!comprobacion_id) {
 
         Swal.fire({
-
             icon: 'warning',
-
             title: 'Solicitud no seleccionada',
-
             text: 'No se encontró la solicitud relacionada.',
-
             confirmButtonText: 'Aceptar'
-
         });
 
         return;
 
     }
 
-    // OBTENER DATOS DE LA SOLICITUD
-
     const fechaInicio = $('#FECHA_INICIO_ANTICIPO').val();
-
     const fechaFin = $('#FECHA_FIN_ANTICIPO').val();
-
     const totalAnticipo = $('#TOTAL_CONCEPTO').val() || '0.00';
 
-    // VALIDAR FECHAS
 
-    if (
-        !fechaInicio ||
-        !fechaFin ||
-        fechaInicio > fechaFin
-    ) {
+    if (!fechaInicio || !fechaFin || fechaInicio > fechaFin)
+    {
 
         Swal.fire({
             icon: 'warning',
@@ -5546,23 +5523,14 @@ function cargarConceptosComprobacion(conceptos) {
             });
 
             Swal.fire({
-
                 icon: 'warning',
-
                 title: 'Tarifa diaria excedida',
-
-                text: 'Los conceptos ' + numeros.join(', ') +
-                    ' exceden la tarifa diaria permitida.'
+                text: 'Los conceptos ' + numeros.join(', ') + ' exceden la tarifa diaria permitida.'
 
             }).then(function () {
 
                 if (excedidos.length > 0) {
-
-                    enfocarItem(
-                        excedidos[0],
-                        '.gasto-comprobacion'
-                    );
-
+                    enfocarItem(excedidos[0],'.gasto-comprobacion');
                 }
 
             });
@@ -5571,18 +5539,9 @@ function cargarConceptosComprobacion(conceptos) {
 
         }
 
-        // VALIDAR JUSTIFICACION
-
         const sinJustificacion = items.find(function (item) {
-
-            const personas = Number(
-                item.querySelector('.personas-comprobacion').value
-            );
-
-            const justificacion = item.querySelector(
-                '.justificacion-comprobacion'
-            ).value.trim();
-
+            const personas = Number(item.querySelector('.personas-comprobacion').value);
+            const justificacion = item.querySelector('.justificacion-comprobacion').value.trim();
             return personas > 1 && !justificacion;
 
         });
@@ -5590,60 +5549,33 @@ function cargarConceptosComprobacion(conceptos) {
         if (sinJustificacion) {
 
             Swal.fire({
-
                 icon: 'warning',
-
                 title: 'Justificación requerida',
-
                 text: 'Debe justificar los conceptos con dos o más personas.'
-
             }).then(function () {
-
-                enfocarItem(
-                    sinJustificacion,
-                    '.justificacion-comprobacion'
-                );
-
+                enfocarItem(sinJustificacion,'.justificacion-comprobacion');
             });
 
             return false;
 
         }
 
-        // =====================================================
-        // VALIDAR XML NUEVO O GUARDADO
-        // =====================================================
 
         const xmlPendiente = items.find(function (item) {
 
-            const tieneXML = item.querySelector(
-                '.tiene-xml-comprobacion'
-            ).value;
-
-            const inputXML = item.querySelector(
-                '.archivo-xml-comprobacion'
-            );
+            const tieneXML = item.querySelector('.tiene-xml-comprobacion').value;
+            const inputXML = item.querySelector('.archivo-xml-comprobacion');
 
             if (tieneXML !== "1") {
-
                 return false;
-
             }
-
-            // SI SE SELECCIONO UN NUEVO XML, DEBE SER VALIDO
 
             if (inputXML.files.length > 0) {
-
                 return item.dataset.xmlValido !== "1";
-
             }
 
-            // SI YA EXISTE XML GUARDADO NO ES NECESARIO CARGARLO
-
             if (item.dataset.archivoXMLGuardado) {
-
                 return false;
-
             }
 
             return true;
@@ -5651,21 +5583,12 @@ function cargarConceptosComprobacion(conceptos) {
         });
 
         if (xmlPendiente) {
-
             Swal.fire({
-
                 icon: 'warning',
-
                 title: 'XML pendiente',
-
                 text: 'Debe cargar un archivo XML válido.'
-
             }).then(function () {
-
-                enfocarItem(
-                    xmlPendiente,
-                    '.archivo-xml-comprobacion'
-                );
+                enfocarItem(xmlPendiente,'.archivo-xml-comprobacion');
 
             });
 
@@ -5673,43 +5596,23 @@ function cargarConceptosComprobacion(conceptos) {
 
         }
 
-        // =====================================================
-        // VALIDAR PDF NUEVO O GUARDADO
-        // =====================================================
-
         const pdfPendiente = items.find(function (item) {
-
-            const inputPDF = item.querySelector(
-                '.archivo-pdf-comprobacion'
-            );
-
-            const tienePDFGuardado =
-                Boolean(item.dataset.archivoPDFGuardado);
-
-            const tienePDFNuevo =
-                inputPDF.files.length > 0;
-
+            const inputPDF = item.querySelector('.archivo-pdf-comprobacion');
+            const tienePDFGuardado = Boolean(item.dataset.archivoPDFGuardado);
+            const tienePDFNuevo = inputPDF.files.length > 0;
             return !tienePDFGuardado && !tienePDFNuevo;
-
         });
 
         if (pdfPendiente) {
 
             Swal.fire({
-
                 icon: 'warning',
-
                 title: 'PDF pendiente',
-
                 text: 'Debe cargar el archivo PDF correspondiente.'
-
             }).then(function () {
-
                 enfocarItem(pdfPendiente,'.archivo-pdf-comprobacion');
-
             });
             return false;
-
         }
 
         if (!formulario.reportValidity()) {
