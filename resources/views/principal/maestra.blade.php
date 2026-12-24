@@ -857,7 +857,7 @@
     @endif
 
     @if(request()->is('recempleado'))
-    <script src="/assets/js_sitio/RecEmpleados/recursosempleado.js?v=5"></script>
+    <script src="/assets/js_sitio/RecEmpleados/recursosempleado.js?v=6"></script>
     @endif
 
     @if(request()->is('solicitudesvobo'))

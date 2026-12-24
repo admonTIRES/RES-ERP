@@ -21,7 +21,14 @@ class comprobaciongastosModel extends Model
         'TOTAL_COMPROBADO',
         'TOTAL_FACTURAS_XML',
         'ACTIVO,',
-        'FINALIZAR_COMPROBACION'
+        'FINALIZAR_COMPROBACION',
+
+
+
+        'TIPO_COMPROBACION',
+        'TASA_CAMBIO_COMPROBACION',
+        'TOTAL_CAMBIO_COMPROBACION',
+        'TOTAL_COMPROBADO_USD'
 
     ];
 }

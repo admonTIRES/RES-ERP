@@ -199,7 +199,6 @@
                                 </div>
                             </div>
                             <div id="SOLICITUD_VACACIONES" style="display: none;">
-
                                 <div class="col-12 mt-3">
                                     <div class="row">
                                         <div class="col-4">
@@ -210,8 +209,6 @@
                                             <label class="form-label">No. de empleado: </label>
                                             <input type="text" class="form-control" id="NOEMPLEADO_PERMISO_VACACIONES" name="NOEMPLEADO_PERMISO_VACACIONES" readonly>
                                         </div>
-
-
                                         <div class="col-4">
                                             <label class="form-label">Fecha Ingreso: </label>
                                             <div class="input-group">
@@ -219,36 +216,26 @@
                                                 <span class="input-group-text"><i class="bi bi-calendar-event"></i></span>
                                             </div>
                                         </div>
-
                                         <div class="col-3 mt-3">
                                             <label class="form-label">Año de servicio </label>
                                             <input type="number" class="form-control" id="ANIO_SERVICIO_VACACIONES" name="ANIO_SERVICIO_VACACIONES" required>
                                         </div>
-
-
                                         <div class="col-3 mt-3">
                                             <label class="form-label">Días que corresponden</label>
                                             <input type="number" class="form-control" id="DIAS_CORRESPONDEN_VACACIONES" name="DIAS_CORRESPONDEN_VACACIONES" required>
                                         </div>
-
-
                                         <div class="col-3 mt-3">
                                             <label class="form-label">Días a disfrutar</label>
                                             <input type="number" class="form-control" id="DIAS_DISFRUTAR_VACACIONES" name="DIAS_DISFRUTAR_VACACIONES" required>
                                         </div>
-
                                         <div class="col-3 mt-3">
                                             <label class="form-label">Días Pendientes</label>
                                             <input type="number" class="form-control" id="DIAS_PENDIENTES_VACACIONES" name="DIAS_PENDIENTES_VACACIONES" required readonly>
                                         </div>
-
                                         <input type="hidden" id="DIAS_TOMADOS_ANTERIORES" name="DIAS_TOMADOS_ANTERIORES">
-
                                         <div class="col-12 mt-3">
                                             <h5 class="text-center">Período a Disfrutar:</h5>
                                         </div>
-
-
                                         <div class="col-4 mt-3">
                                             <label class="form-label">Desde Año: </label>
                                             <div class="input-group">
@@ -256,7 +243,6 @@
                                                 <span class="input-group-text"><i class="bi bi-calendar-event"></i></span>
                                             </div>
                                         </div>
-
                                         <div class="col-4 mt-3">
                                             <label class="form-label">Hasta el Año: </label>
                                             <div class="input-group">
@@ -264,9 +250,6 @@
                                                 <span class="input-group-text"><i class="bi bi-calendar-event"></i></span>
                                             </div>
                                         </div>
-
-
-
                                         <div class="col-4 mt-3">
                                             <label class="form-label">Fecha de inicio vacaciones: </label>
                                             <div class="input-group">
@@ -274,14 +257,8 @@
                                                 <span class="input-group-text"><i class="bi bi-calendar-event"></i></span>
                                             </div>
                                         </div>
-
-
-
-
-
                                     </div>
                                 </div>
-
                             </div>
                             <div id="SOLICITUD_ANTICIPO" style="display: none;">
 
@@ -352,6 +329,24 @@
                                         </div>
                                     </div>
                                 </div>
+
+
+                                <div class="row mb-3" id="TASA_DIV" style="display: none;">
+                                    <div class="col-8 mx-auto">
+                                        <div class="d-flex">
+                                            <div class="form-group w-50 text-center px-2">
+                                                <label>Tasa de cambio</label>
+                                                <input type="number" class="form-control text-center" id="TASA_CAMBIO" name="TASA_CAMBIO" step="0.01" value="0.00">
+                                            </div>
+                                            <div class="form-group w-50 text-center px-2">
+                                                <label>Total pesos</label>
+                                                <input type="number" class="form-control text-center" id="TOTAL_CONVERSION" name="TOTAL_CONVERSION" step="0.01" value="0.00" readonly>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+
                             </div>
 
                             <div class="mt-3">
@@ -583,6 +578,10 @@
                 </div>
                 <div class="modal-body">
                     {!! csrf_field() !!}
+
+                    <input type="hidden" id="TIPO_COMPROBACION" name="TIPO_COMPROBACION" value="">
+
+
                     <div class="row">
                         <div class="col-4">
                             <label class="form-label">Fecha inicio</label>
@@ -624,6 +623,20 @@
                         </div>
                     </div>
 
+                    <div id="EXTRANJERO_COMPROBACION" style="display: none;">
+                        <div class="col-12 mt-3">
+                            <div class="row">
+                                <div class="col-4">
+                                    <label>Tasa de cambio</label>
+                                    <input type="number" class="form-control" id="TASA_CAMBIO_COMPROBACION" name="TASA_CAMBIO_COMPROBACION" step="0.01" min="0.01" required>
+                                </div>
+                                <div class="col-4">
+                                    <label>Total USD*</label>
+                                    <input type="text" class="form-control" id="TOTAL_CAMBIO_COMPROBACION" name="TOTAL_CAMBIO_COMPROBACION" readonly>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                     <hr class="mt-4">
 
                     <div class="mt-3">
@@ -638,7 +651,7 @@
                         <div class="comprobaciondiv mt-3"></div>
                     </div>
                     <hr class="mt-4">
-                    <div class="row mt-4 mb-3 justify-content-center">
+                    <!-- <div class="row mt-4 mb-3 justify-content-center">
                         <div class="col-4 text-center">
                             <label class="form-label">Total comprobado</label>
                             <input type="number" class="form-control text-center" id="TOTAL_COMPROBADO" name="TOTAL_COMPROBADO" step="0.01" value="0.00" readonly>
@@ -648,6 +661,31 @@
                                 Total facturas XML
                             </label>
                             <input type="number" class="form-control text-center" id="TOTAL_FACTURAS_XML" name="TOTAL_FACTURAS_XML" step="0.01" value="0.00" readonly>
+                        </div>
+                    </div> -->
+
+                    <!-- TOTALES COMPROBACION NACIONAL -->
+
+                    <div class="row mt-4 mb-3 justify-content-center" id="TOTALES_COMPROBACION_NACIONAL">
+
+                        <div class="col-4 text-center">
+                            <label class="form-label">Total comprobado</label>
+                            <input type="number" class="form-control text-center" id="TOTAL_COMPROBADO" name="TOTAL_COMPROBADO" step="0.01" value="0.00" readonly>
+                        </div>
+                        <div class="col-4 text-center">
+                            <label class="form-label">Total facturas XML</label>
+                            <input type="number" class="form-control text-center" id="TOTAL_FACTURAS_XML" name="TOTAL_FACTURAS_XML" step="0.01" value="0.00" readonly>
+                        </div>
+                    </div>
+
+
+                    <div class="row mt-4 mb-3 justify-content-center" id="TOTALES_COMPROBACION_EXTRANJERA" style="display: none;">
+                        <div class="col-4 text-center">
+                            <label class="form-label">Total comprobado USD</label>
+                            <div class="input-group">
+                                <span class="input-group-text">USD</span>
+                                <input type="number" class="form-control text-center" id="TOTAL_COMPROBADO_USD" name="TOTAL_COMPROBADO_USD" step="0.01" value="0.00" readonly>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -667,6 +705,7 @@
 
 <script>
     var viatico = @json($viatico);
+    var moneda = @json($moneda);
 </script>
 
 

@@ -421,7 +421,7 @@
     @endif
 
     @if(request()->is('factura'))
-    <script src="/assets/js_sitio/proveedor/factura/cargarfactura.js?v=14"></script>
+    <script src="/assets/js_sitio/proveedor/factura/cargarfactura.js?v=15"></script>
     @endif
 
     @if(request()->is('reciboelectronico'))

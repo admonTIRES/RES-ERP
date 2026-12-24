@@ -23,6 +23,11 @@ class conceptoscomprobacionModel extends Model
         'ARCHIVO_XML',
         'ARCHIVO_PDF',
         'TOTAL_XML',
+
+        'TASA_CAMBIO',
+        'MONEDA',
+        'TOTAL_USD',
+        
         'ACTIVO'
 
     ];
